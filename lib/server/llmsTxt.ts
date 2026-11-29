@@ -44,11 +44,13 @@ export async function getMainDomainLlmsTxt(): Promise<string> {
 - Profiles: ${SITE_URL}/{username}
 - A person's writing: ${SITE_URL}/{username}/{slug}
 - A plain-text summary of one person: ${SITE_URL}/{username}/llms.txt
+- AI apps can read and edit a person's own profile, with their sign-in, through the MCP server at ${SITE_URL}/api/mcp
 
 ## Pages
 
 - [Home](${SITE_URL}): What Portfoliofy is.
 - [FAQ](${SITE_URL}/faq): Frequently asked questions about Portfoliofy.
+- [Connect an AI app](${SITE_URL}/connect): How to connect Claude, ChatGPT and other AI apps to your profile.
 ${profiles ? `\n## Profiles\n\n${profiles}` : ''}
 ## Contact
 
