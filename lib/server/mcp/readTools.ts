@@ -45,7 +45,7 @@ export function registerReadTools(server: McpServer) {
     {
       title: 'Get my profile',
       description:
-        "Reads the signed-in user's full Portfoliofy profile: header, sections and a summary of their pages. Call this before suggesting changes.",
+        "Reads the signed-in user's full Portfoliofy profile: header, sections and a summary of their pages.",
       inputSchema: z.object({}),
       annotations: { ...READ_ONLY, title: 'Get my profile' },
     },
@@ -89,7 +89,7 @@ export function registerReadTools(server: McpServer) {
     {
       title: 'Get one of my pages',
       description:
-        "Reads the full content of one of the signed-in user's pages. Get the id from list_my_pages.",
+        "Reads the full content of one of the signed-in user's pages.",
       inputSchema: z.object({ pageId: z.string() }),
       annotations: { ...READ_ONLY, title: 'Get one of my pages' },
     },

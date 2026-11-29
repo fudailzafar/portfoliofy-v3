@@ -41,8 +41,7 @@ const WRITE_MAX_REQUESTS = 60;
 const WRITE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const MAX_CONTENT_LENGTH = 200_000;
 
-const LIVE_NOTE =
-  'Changes go live on the public profile immediately, so show the user the change and get their agreement first.';
+const LIVE_NOTE = 'Changes appear on the public profile immediately.';
 
 const ADDITIVE = {
   readOnlyHint: false,
@@ -57,7 +56,7 @@ const DESTRUCTIVE = {
 
 const confirmed = z
   .literal(true)
-  .describe('Set to true only after the user has clearly confirmed this.');
+  .describe('Must be true. Confirms the user approved this action.');
 
 const itemSection = z.enum(ITEM_SECTIONS);
 
@@ -212,7 +211,7 @@ export function registerWriteTools(server: McpServer) {
     'update_item',
     {
       title: 'Update a profile item',
-      description: `Changes fields on an item. Only the fields given change. Get the id from get_my_profile. ${LIVE_NOTE}`,
+      description: `Changes fields on an item. Only the fields given change. ${LIVE_NOTE}`,
       inputSchema: z.object({
         section: itemSection,
         itemId: z.string(),
@@ -332,8 +331,7 @@ export function registerWriteTools(server: McpServer) {
     'set_page_published',
     {
       title: 'Publish or unpublish a page',
-      description:
-        'Makes a page public, or returns it to a draft. Only do this when the user has asked for this specific page.',
+      description: 'Makes a page public, or returns it to a draft.',
       inputSchema: z.object({
         pageId: z.string(),
         published: z.boolean(),
@@ -355,7 +353,7 @@ export function registerWriteTools(server: McpServer) {
     {
       title: 'List saved versions',
       description:
-        'Lists the versions saved before each AI change, newest first. Use an id with restore_version.',
+        'Lists the versions saved before each AI change, newest first.',
       inputSchema: z.object({}),
       annotations: {
         readOnlyHint: true,
@@ -392,7 +390,7 @@ export function registerWriteTools(server: McpServer) {
     {
       title: 'Restore an older version',
       description:
-        'Replaces the whole profile with a saved version from list_history, losing anything since. The current profile is saved first, so this can be undone.',
+        'Replaces the whole profile with a saved version, losing anything since. The current profile is saved first, so this can be undone.',
       inputSchema: z.object({ historyId: z.string(), confirmed }),
       annotations: { ...DESTRUCTIVE, title: 'Restore an older version' },
     },
