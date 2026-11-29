@@ -154,7 +154,7 @@ export function registerWriteTools(server: McpServer) {
           .optional()
           .describe('The complete list of skills; replaces the current one.'),
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Update my header' },
     },
     async (args, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -175,7 +175,7 @@ export function registerWriteTools(server: McpServer) {
       title: 'Update my About text',
       description: `Replaces the About text on the profile. Accepts simple HTML. ${LIVE_NOTE}`,
       inputSchema: z.object({ about: z.string().max(10_000) }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Update my About text' },
     },
     async ({ about }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -196,7 +196,7 @@ export function registerWriteTools(server: McpServer) {
         section: itemSection,
         fields: z.record(z.string(), z.unknown()),
       }),
-      annotations: ADDITIVE,
+      annotations: { ...ADDITIVE, title: 'Add a profile item' },
     },
     async ({ section, fields }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -218,7 +218,7 @@ export function registerWriteTools(server: McpServer) {
         itemId: z.string(),
         fields: z.record(z.string(), z.unknown()),
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Update a profile item' },
     },
     async ({ section, itemId, fields }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -239,7 +239,7 @@ export function registerWriteTools(server: McpServer) {
         itemId: z.string(),
         confirmed,
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Remove a profile item' },
     },
     async ({ section, itemId }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -256,7 +256,7 @@ export function registerWriteTools(server: McpServer) {
       title: 'Reorder profile sections',
       description: `Sets the order sections appear in. Sections left out keep their place after those named. ${LIVE_NOTE}`,
       inputSchema: z.object({ order: z.array(z.string()).min(1).max(20) }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Reorder profile sections' },
     },
     async ({ order }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -276,7 +276,7 @@ export function registerWriteTools(server: McpServer) {
         text: z.string().max(280).optional(),
         emoji: z.string().max(16).optional(),
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Set my status' },
     },
     async ({ text, emoji }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -295,7 +295,7 @@ export function registerWriteTools(server: McpServer) {
         title: z.string().min(1).max(200),
         content: z.string().max(MAX_CONTENT_LENGTH),
       }),
-      annotations: ADDITIVE,
+      annotations: { ...ADDITIVE, title: 'Create a draft page' },
     },
     async ({ title, content }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -317,7 +317,7 @@ export function registerWriteTools(server: McpServer) {
         title: z.string().min(1).max(200).optional(),
         content: z.string().max(MAX_CONTENT_LENGTH).optional(),
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Update a page' },
     },
     async ({ pageId, title, content }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -339,7 +339,7 @@ export function registerWriteTools(server: McpServer) {
         published: z.boolean(),
         confirmed,
       }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Publish or unpublish a page' },
     },
     async ({ pageId, published }, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -357,7 +357,11 @@ export function registerWriteTools(server: McpServer) {
       description:
         'Lists the versions saved before each AI change, newest first. Use an id with restore_version.',
       inputSchema: z.object({}),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+        title: 'List saved versions',
+      },
     },
     async (_args, ctx) =>
       runWrite(ctx, async (userId) =>
@@ -372,7 +376,7 @@ export function registerWriteTools(server: McpServer) {
       description:
         'Puts the profile back to how it was before the most recent AI change. It refuses if the profile has been edited since, so nothing newer is lost.',
       inputSchema: z.object({}),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Undo the last AI change' },
     },
     async (_args, ctx) =>
       runWrite(ctx, async (userId) => {
@@ -390,7 +394,7 @@ export function registerWriteTools(server: McpServer) {
       description:
         'Replaces the whole profile with a saved version from list_history, losing anything since. The current profile is saved first, so this can be undone.',
       inputSchema: z.object({ historyId: z.string(), confirmed }),
-      annotations: DESTRUCTIVE,
+      annotations: { ...DESTRUCTIVE, title: 'Restore an older version' },
     },
     async ({ historyId }, ctx) =>
       runWrite(ctx, async (userId) => {

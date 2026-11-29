@@ -47,7 +47,7 @@ export function registerReadTools(server: McpServer) {
       description:
         "Reads the signed-in user's full Portfoliofy profile: header, sections and a summary of their pages. Call this before suggesting changes.",
       inputSchema: z.object({}),
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: 'Get my profile' },
     },
     async (_args, ctx) => {
       const userId = requireUser(ctx, READ_SCOPE);
@@ -76,7 +76,7 @@ export function registerReadTools(server: McpServer) {
       description:
         "Lists the signed-in user's pages and posts, including drafts, without their content.",
       inputSchema: z.object({}),
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: 'List my pages' },
     },
     async (_args, ctx) => {
       const loaded = await loadOwnerResume(requireUser(ctx, READ_SCOPE));
@@ -91,7 +91,7 @@ export function registerReadTools(server: McpServer) {
       description:
         "Reads the full content of one of the signed-in user's pages. Get the id from list_my_pages.",
       inputSchema: z.object({ pageId: z.string() }),
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: 'Get one of my pages' },
     },
     async ({ pageId }, ctx) => {
       const loaded = await loadOwnerResume(requireUser(ctx, READ_SCOPE));
@@ -110,7 +110,7 @@ export function registerReadTools(server: McpServer) {
       inputSchema: z.object({
         range: z.enum(['week', 'month', 'year', 'all']).default('week'),
       }),
-      annotations: READ_ONLY,
+      annotations: { ...READ_ONLY, title: 'Get my profile views' },
     },
     async ({ range }, ctx) => {
       const series = await getPageViewSeries(
