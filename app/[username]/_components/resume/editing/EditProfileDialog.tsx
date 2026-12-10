@@ -63,6 +63,7 @@ const TAB_DEFINITIONS: Record<string, { label: string; disabled: boolean }> = {
 type DeleteTarget =
   | { type: 'project'; id: string }
   | { type: 'sideProject'; id: string }
+  | { type: 'showcase'; id: string }
   | { type: 'speaking'; id: string }
   | { type: 'writing'; id: string }
   | { type: 'exhibitions'; id: string }
@@ -80,6 +81,8 @@ const DELETE_DESCRIPTIONS: Record<DeleteTarget['type'], string> = {
     'This will permanently delete this project. This action cannot be undone.',
   sideProject:
     'This will permanently delete this side project. This action cannot be undone.',
+  showcase:
+    'This will permanently delete this strip and its media. This action cannot be undone.',
   speaking:
     'This will permanently delete this speaking engagement. This action cannot be undone.',
   writing:
@@ -227,6 +230,10 @@ export function EditProfileDialog({
     () => makeDeleteSetter('sideProject'),
     [makeDeleteSetter],
   );
+  const setDeleteShowcase = useMemo(
+    () => makeDeleteSetter('showcase'),
+    [makeDeleteSetter],
+  );
   const setDeleteSpeaking = useMemo(
     () => makeDeleteSetter('speaking'),
     [makeDeleteSetter],
@@ -277,6 +284,7 @@ export function EditProfileDialog({
     () => ({
       project: 'projects',
       sideProject: 'sideProjects',
+      showcase: 'showcase',
       speaking: 'speaking',
       writing: 'writing',
       exhibitions: 'exhibitions',
@@ -551,6 +559,7 @@ export function EditProfileDialog({
                   const handlers: Record<string, (id: string) => void> = {
                     project: setDeleteProject,
                     sideProject: setDeleteSideProject,
+                    showcase: setDeleteShowcase,
                     speaking: setDeleteSpeaking,
                     writing: setDeleteWriting,
                     exhibitions: setDeleteExhibitions,

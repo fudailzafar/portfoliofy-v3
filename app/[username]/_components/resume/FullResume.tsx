@@ -23,6 +23,7 @@ import { Speaking } from './preview/Speaking';
 import { Writing } from './preview/Writing';
 import { Exhibitions } from './preview/Exhibitions';
 import { Projects } from './preview/Projects';
+import { Showcase } from './preview/Showcase';
 import { Contact } from './preview/Contact';
 import { Features } from './preview/Features';
 import { Volunteering } from './preview/Volunteering';
@@ -54,6 +55,7 @@ const SECTION_COMPONENTS: Record<string, React.FC<any>> = {
   awards: Awards,
   certifications: Certifications,
   projects: Projects,
+  showcase: Showcase,
   education: Education,
   contact: Contact,
   skills: Skills,
@@ -128,6 +130,7 @@ export const FullResume = ({
     resume.workExperience.length === 0 &&
     resume.sideProjects.length === 0 &&
     resume.projects.length === 0 &&
+    (resume.showcase || []).length === 0 &&
     (!resume.header?.skills || resume.header.skills.length === 0) &&
     resume.education.length === 0 &&
     resume.volunteering.length === 0 &&
@@ -159,6 +162,8 @@ export const FullResume = ({
         return { certifications: sortedCertifications };
       case 'projects':
         return { projects: sortedProjects };
+      case 'showcase':
+        return { showcase: sortByDateDesc(resume.showcase) };
       case 'education':
         return { educations: sortedEducation };
       case 'contact':

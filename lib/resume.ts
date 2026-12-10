@@ -4,6 +4,7 @@ import { isValidWebsite } from './validation/url';
 
 export const DEFAULT_SECTION_ORDER = [
   'projects',
+  'showcase',
   'side_projects',
   'exhibitions',
   'speaking',
@@ -27,6 +28,7 @@ export const SECTION_LABELS: Record<string, string> = {
   features: 'Features',
   volunteering: 'Volunteering',
   projects: 'Projects',
+  showcase: 'Showcase',
   skills: 'Skills',
   education: 'Education',
   contact: 'Contact',
@@ -496,6 +498,18 @@ const ProjectSection = z.array(
   }),
 );
 
+// Large media strips: an optional title, a year and the media itself.
+const ShowcaseSection = z.array(
+  z.object({
+    id: z.string().optional().describe('Unique identifier for the strip'),
+    title: z.string().optional().default('').describe('Title of the strip'),
+    year: z.string().describe('Year of the work shown'),
+    link: z.string().optional().describe('Link to the work'),
+    hidden: z.boolean().optional().default(false),
+    attachments: z.array(AttachmentSchema).optional().default([]),
+  }),
+);
+
 const ContactSection = z.array(
   z.object({
     id: z.string().optional().describe('Unique identifier for the contact'),
@@ -673,6 +687,7 @@ export const ResumeDataSchema = z.object({
   workExperience: WorkExperienceSection,
   education: EducationSection,
   projects: ProjectSection.optional().default([]),
+  showcase: ShowcaseSection.optional().default([]),
   sideProjects: SideProjectSection.optional().default([]),
   speaking: SpeakingSection.optional().default([]),
   writing: WritingSection.optional().default([]),

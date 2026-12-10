@@ -89,6 +89,7 @@ Tailwind's opacity modifier (`/20`) doesn't work on these variables. Use `color-
 - **List entries:** a 94px date column, 36px gap, then the content. At 480px and below the date stacks above the title.
 - **Writing tab:** year groups 60px apart, posts 36px apart, a 106px date column with a 24px gap, and 152×90 thumbnails with 8px corners.
 - **Profile photo:** 92px in the header, 72px on the lock screen, 48px on posts.
+- **Showcase strips:** the entry's year and title, then its media in a 320px-tall strip, 12px apart, that spans the full column and scrolls sideways.
 - **Post media:** single images run edge to edge at 540px and below, with captions inset 12px from 600px down. Several images form a horizontal strip, 320px tall and 12px apart, that scrolls sideways.
 - **Gallery tab:** a masonry grid that leaves the 540px column and runs to 16px from the window's edges: 2 columns on phones, 3 from 640px, 4 from 1024px and 5 from 1536px, 16px gaps, 8px corners, each photo at its own proportions. A click opens the Lightbox, which shows the caption in a pill between Close and the count.
 
