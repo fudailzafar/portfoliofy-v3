@@ -72,7 +72,8 @@ type DeleteTarget =
   | { type: 'work'; id: string }
   | { type: 'award'; id: string }
   | { type: 'certification'; id: string }
-  | { type: 'contact'; id: string };
+  | { type: 'contact'; id: string }
+  | { type: 'galleryPhoto'; id: string };
 
 const DELETE_DESCRIPTIONS: Record<DeleteTarget['type'], string> = {
   project:
@@ -98,6 +99,8 @@ const DELETE_DESCRIPTIONS: Record<DeleteTarget['type'], string> = {
     'This will permanently delete this certification. This action cannot be undone.',
   education:
     'This will permanently delete this education entry. This action cannot be undone.',
+  galleryPhoto:
+    'This will permanently remove this photo from your gallery. This action cannot be undone.',
 };
 
 export function EditProfileDialog({
@@ -264,6 +267,10 @@ export function EditProfileDialog({
     () => makeDeleteSetter('contact'),
     [makeDeleteSetter],
   );
+  const setDeleteGalleryPhoto = useMemo(
+    () => makeDeleteSetter('galleryPhoto'),
+    [makeDeleteSetter],
+  );
 
   // These read the store at call time, so they never close over stale state.
   const SECTION_MAP: Record<DeleteTarget['type'], any> = useMemo(
@@ -280,6 +287,7 @@ export function EditProfileDialog({
       award: 'awards',
       certification: 'certifications',
       education: 'education',
+      galleryPhoto: 'gallery',
     }),
     [],
   );
@@ -553,6 +561,7 @@ export function EditProfileDialog({
                     award: setDeleteAward,
                     certification: setDeleteCertification,
                     contact: setDeleteContact,
+                    galleryPhoto: setDeleteGalleryPhoto,
                   };
                   return handlers[type]?.(id);
                 }}

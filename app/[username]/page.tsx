@@ -61,7 +61,11 @@ export async function generateMetadata({
     header.shortAbout,
   );
   const title =
-    tab === 'writing' ? `Writing by ${header.name}` : profileTitle(header);
+    tab === 'writing'
+      ? `Writing by ${header.name}`
+      : tab === 'gallery'
+        ? `Gallery by ${header.name}`
+        : profileTitle(header);
 
   const design = resume.resumeData.design;
   const customOgImage =

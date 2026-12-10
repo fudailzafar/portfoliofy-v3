@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { metaDescription, profileTitle, shownTab } from './seo';
+import {
+  metaDescription,
+  parseProfileTab,
+  profileTitle,
+  shownTab,
+  visibleTabs,
+} from './seo';
 
 describe('metaDescription', () => {
   it('strips tags and collapses whitespace', () => {
@@ -65,5 +71,38 @@ describe('shownTab', () => {
     ).toBe('about');
     expect(shownTab('writing', { pages: [] } as any)).toBe('about');
     expect(shownTab('admin', withPosts)).toBe('about');
+  });
+});
+
+describe('profile tabs', () => {
+  it('reads only known tabs from the address', () => {
+    expect(parseProfileTab('gallery')).toBe('gallery');
+    expect(parseProfileTab('writing')).toBe('writing');
+    expect(parseProfileTab('admin')).toBe('about');
+    expect(parseProfileTab(undefined)).toBe('about');
+  });
+
+  it('shows Writing and Gallery only when they have something to show', () => {
+    const page = { id: 'p', type: 'page', hidden: false, isBlurred: false };
+    const photo = { id: 'g', type: 'image', hidden: false };
+    expect(visibleTabs({ pages: [], gallery: [] } as any)).toEqual(['about']);
+    expect(
+      visibleTabs({
+        pages: [page],
+        gallery: [photo],
+        preferences: { writingEnabled: true, galleryEnabled: true },
+      } as any),
+    ).toEqual(['about', 'writing', 'gallery']);
+    // Gallery is off until the owner turns it on.
+    expect(visibleTabs({ pages: [], gallery: [photo] } as any)).toEqual([
+      'about',
+    ]);
+    expect(
+      visibleTabs({
+        pages: [{ ...page, hidden: true }],
+        gallery: [{ ...photo, hidden: true }],
+        preferences: { writingEnabled: true, galleryEnabled: true },
+      } as any),
+    ).toEqual(['about']);
   });
 });

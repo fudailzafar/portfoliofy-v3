@@ -46,15 +46,15 @@ export function profileTitle(header: ResumeDataSchemaType['header']): string {
   return subtitle ? `${header.name} · ${subtitle}` : header.name;
 }
 
-export type ProfileTab = 'about' | 'writing';
+export type ProfileTab = 'about' | 'writing' | 'gallery';
 
-// ?tab=writing opens the Writing tab, so each tab has its own address.
+// ?tab=writing and ?tab=gallery open those tabs, so each has its own address.
 export const parseProfileTab = (tab?: string | string[]): ProfileTab =>
-  tab === 'writing' ? 'writing' : 'about';
+  tab === 'writing' || tab === 'gallery' ? tab : 'about';
 
-/** The tabs a profile shows: About, then Writing when it has posts. */
+/** The tabs a profile shows: About, then Writing and Gallery when they have something. */
 export function visibleTabs(
-  resumeData: Pick<ResumeDataSchemaType, 'preferences' | 'pages'>,
+  resumeData: Pick<ResumeDataSchemaType, 'preferences' | 'pages' | 'gallery'>,
 ): ProfileTab[] {
   const tabs: ProfileTab[] = ['about'];
   if (
@@ -62,6 +62,12 @@ export function visibleTabs(
     (resumeData.pages || []).some((p) => !p.hidden && !p.isBlurred)
   ) {
     tabs.push('writing');
+  }
+  if (
+    resumeData.preferences?.galleryEnabled === true &&
+    (resumeData.gallery || []).some((p) => !p.hidden)
+  ) {
+    tabs.push('gallery');
   }
   return tabs;
 }
