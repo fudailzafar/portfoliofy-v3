@@ -6,6 +6,7 @@ import { XIcon } from '@phosphor-icons/react/ssr';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Spinner } from '@/components/ui/spinner';
+import { AvatarPlaceholderIcon } from '@/components/composite/AvatarPlaceholderIcon';
 import { shortenLinksInText } from '@/lib/displayUrl';
 
 interface ExploreSidebarProps {
@@ -170,8 +171,8 @@ export function ExploreSidebar({ onClose }: ExploreSidebarProps) {
                           className="object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-surface-3 text-[14px] font-medium text-content-secondary">
-                          {(user.name || user.username).charAt(0).toUpperCase()}
+                        <div className="h-full w-full bg-border-strong">
+                          <AvatarPlaceholderIcon className="text-surface-3" />
                         </div>
                       )}
                     </div>
