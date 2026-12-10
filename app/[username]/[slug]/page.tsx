@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { Metadata } from 'next';
 import { isOwnS3ImageUrl, getCanonicalUrl } from '@/lib/utils';
 import { getCachedCustomDomainByUserId } from '@/lib/server/cachedFunctions';
@@ -11,6 +12,8 @@ import {
   postRootClassName,
   resolvePage,
 } from './postView';
+import { recordPageView } from '@/lib/server/dbActions';
+import { getVisitorKey } from '@/lib/server/visitorKey';
 import {
   buildPostBreadcrumbJsonLd,
   personId,
@@ -144,6 +147,12 @@ export default async function PageDetail({
       </div>
     );
   }
+
+  // Counted once the page is shown, so a locked post is not a view.
+  const visitorKey = await getVisitorKey();
+  after(() =>
+    recordPageView(user_id, username.includes('.'), visitorKey, page.slug),
+  );
 
   const stripHtml = (html?: string) =>
     html ? html.replace(/<[^>]*>?/gm, '').trim() : '';

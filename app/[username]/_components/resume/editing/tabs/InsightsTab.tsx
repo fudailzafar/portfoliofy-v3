@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { CaretLeftIcon } from '@phosphor-icons/react/ssr';
 import { niceCountTicks } from '@/lib/chartTicks';
+import type { TopPageRow } from '@/lib/topPages';
 import {
   Select,
   SelectContent,
@@ -31,6 +33,7 @@ const RANGE_LABELS: Record<PageViewRange, string> = {
 interface InsightsData {
   total: number;
   series: { date: string; views: number }[];
+  topPages: TopPageRow[];
   hasCustomDomain: boolean;
   customDomain: string | null;
 }
@@ -60,6 +63,8 @@ const gridColumnTickIndices = (length: number) => {
   );
 };
 
+const TOP_PAGES_SHOWN = 5;
+
 const formatAxisDate = (value: string) => {
   // Parse "YYYY-MM-DD" by hand; new Date() can shift the day by timezone.
   const [year, month, day] = value.split('-').map(Number);
@@ -73,6 +78,7 @@ const formatAxisDate = (value: string) => {
 export function InsightsTab() {
   const [range, setRange] = useState<PageViewRange>('week');
   const [domain, setDomain] = useState<'portfoliofy' | 'custom'>('portfoliofy');
+  const [view, setView] = useState<'overview' | 'all'>('overview');
   const [data, setData] = useState<InsightsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -111,6 +117,15 @@ export function InsightsTab() {
 
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-6">
+          {view === 'all' && (
+            <button
+              onClick={() => setView('overview')}
+              aria-label="Back"
+              className="-ml-1.5 flex h-8 w-8 items-center justify-center rounded-md text-content-secondary active:bg-surface-2"
+            >
+              <CaretLeftIcon className="h-5 w-5" />
+            </button>
+          )}
           {/* Only worth choosing between profiles once a custom domain exists. */}
           {data?.hasCustomDomain && (
             <Select
@@ -150,86 +165,158 @@ export function InsightsTab() {
           {isLoading ? '—' : (data?.total ?? 0)} page views
         </h3>
 
-        <div className="h-[300px] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-4">
-          {data?.series?.length ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={data.series}
-                margin={{ top: 10, right: 12, left: 0, bottom: 8 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="pageViewsFill"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
+        {view === 'overview' && (
+          <>
+            <div className="h-[300px] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-4">
+              {data?.series?.length ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={data.series}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 8 }}
                   >
-                    <stop offset="0%" stopColor="#0A78EB" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#0A78EB" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  stroke="currentColor"
-                  className="text-border-subtle"
-                  verticalCoordinatesGenerator={verticalGridGenerator}
-                />
-                <XAxis
-                  dataKey="date"
-                  ticks={gridColumnTickIndices(data.series.length).map(
-                    (i) => data.series[i].date,
-                  )}
-                  tickFormatter={formatAxisDate}
-                  tickLine={{ stroke: 'var(--border-subtle)' }}
-                  tickSize={12}
-                  axisLine={false}
-                  tickMargin={16}
-                  className="fill-content-muted"
-                  style={{ fontSize: 14 }}
-                />
-                <YAxis
-                  domain={[0, yAxis.top]}
-                  ticks={yAxis.ticks}
-                  allowDecimals={false}
-                  tickLine={false}
-                  axisLine={false}
-                  width={36}
-                  className="fill-content-muted"
-                  style={{ fontSize: 14 }}
-                />
-                <Tooltip
-                  formatter={(value) => [String(value ?? 0), 'Views']}
-                  labelFormatter={(label) =>
-                    typeof label === 'string' ? formatAxisDate(label) : label
-                  }
-                  contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid var(--border-subtle)',
-                    background: 'var(--surface-1)',
-                    color: 'var(--content-primary)',
-                    fontSize: 13,
-                  }}
-                />
-                <Area
-                  type="linear"
-                  dataKey="views"
-                  stroke="#0A78EB"
-                  strokeWidth={2}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  fill="url(#pageViewsFill)"
-                  isAnimationActive
-                  animationDuration={900}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full items-center justify-center text-[13px] text-content-muted">
-              {isLoading ? 'Loading…' : 'No views yet'}
+                    <defs>
+                      <linearGradient
+                        id="pageViewsFill"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor="#0A78EB"
+                          stopOpacity={0.25}
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="#0A78EB"
+                          stopOpacity={0}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      stroke="currentColor"
+                      className="text-border-subtle"
+                      verticalCoordinatesGenerator={verticalGridGenerator}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      ticks={gridColumnTickIndices(data.series.length).map(
+                        (i) => data.series[i].date,
+                      )}
+                      tickFormatter={formatAxisDate}
+                      tickLine={{ stroke: 'var(--border-subtle)' }}
+                      tickSize={12}
+                      axisLine={false}
+                      tickMargin={16}
+                      className="fill-content-muted"
+                      style={{ fontSize: 14 }}
+                    />
+                    <YAxis
+                      domain={[0, yAxis.top]}
+                      ticks={yAxis.ticks}
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
+                      width={36}
+                      className="fill-content-muted"
+                      style={{ fontSize: 14 }}
+                    />
+                    <Tooltip
+                      formatter={(value) => [String(value ?? 0), 'Views']}
+                      labelFormatter={(label) =>
+                        typeof label === 'string'
+                          ? formatAxisDate(label)
+                          : label
+                      }
+                      contentStyle={{
+                        borderRadius: 8,
+                        border: '1px solid var(--border-subtle)',
+                        background: 'var(--surface-1)',
+                        color: 'var(--content-primary)',
+                        fontSize: 13,
+                      }}
+                    />
+                    <Area
+                      type="linear"
+                      dataKey="views"
+                      stroke="#0A78EB"
+                      strokeWidth={2}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                      fill="url(#pageViewsFill)"
+                      isAnimationActive
+                      animationDuration={900}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-full items-center justify-center text-[13px] text-content-muted">
+                  {isLoading ? 'Loading…' : 'No views yet'}
+                </div>
+              )}
             </div>
-          )}
-        </div>
+
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-[18px] font-medium text-content-primary">
+                Top pages
+              </h3>
+              {(data?.topPages?.length ?? 0) > TOP_PAGES_SHOWN && (
+                <button
+                  onClick={() => setView('all')}
+                  className="text-[14px] text-content-muted"
+                >
+                  See all
+                </button>
+              )}
+            </div>
+            <TopPagesList
+              rows={data?.topPages?.slice(0, TOP_PAGES_SHOWN)}
+              isLoading={isLoading}
+            />
+          </>
+        )}
+
+        {view === 'all' && (
+          <TopPagesList rows={data?.topPages} isLoading={isLoading} showViews />
+        )}
       </div>
+    </div>
+  );
+}
+
+function TopPagesList({
+  rows,
+  isLoading,
+  showViews = false,
+}: {
+  rows: TopPageRow[] | undefined;
+  isLoading: boolean;
+  showViews?: boolean;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card">
+      {rows?.length ? (
+        <ul className="divide-y divide-border-subtle">
+          {rows.map((row) => (
+            <li
+              key={row.slug ?? 'profile'}
+              className="flex items-center justify-between gap-4 px-4 py-3 text-[15px] text-content-primary"
+            >
+              <span className="min-w-0 truncate">{row.label}</span>
+              <span className="shrink-0 tabular-nums text-content-muted">
+                {showViews &&
+                  `${row.views} ${row.views === 1 ? 'view' : 'views'} · `}
+                {row.percent}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="flex h-24 items-center justify-center text-[13px] text-content-muted">
+          {isLoading ? 'Loading…' : 'No views yet'}
+        </div>
+      )}
     </div>
   );
 }

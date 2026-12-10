@@ -526,12 +526,14 @@ export const recordPageView = async (
   userId: string,
   viaCustomDomain: boolean,
   visitorKey: string | null,
+  // null is the profile itself; a post passes its slug.
+  pageSlug: string | null = null,
 ): Promise<void> => {
   try {
     await sql`
-      INSERT INTO page_views (user_id, via_custom_domain, visitor_key)
-      VALUES (${userId}, ${viaCustomDomain}, ${visitorKey})
-      ON CONFLICT (user_id, via_custom_domain, visitor_key, ((viewed_at AT TIME ZONE 'UTC')::date))
+      INSERT INTO page_views (user_id, via_custom_domain, visitor_key, page_slug)
+      VALUES (${userId}, ${viaCustomDomain}, ${visitorKey}, ${pageSlug})
+      ON CONFLICT (user_id, via_custom_domain, visitor_key, ((viewed_at AT TIME ZONE 'UTC')::date), (COALESCE(page_slug, '')))
       DO NOTHING
     `;
   } catch (error) {
@@ -575,5 +577,40 @@ export const getPageViewSeries = async (
   } catch (error) {
     console.error('Failed to get page view series:', error);
     return [];
+  }
+};
+
+// Views per page (null slug is the profile) in the same date range as the
+// chart. Same start rule as getPageViewSeries.
+export const getPageViewsBySlug = async (
+  userId: string,
+  range: PageViewRange,
+  viaCustomDomain: boolean,
+): Promise<Map<string | null, number>> => {
+  try {
+    const startExpr =
+      range === 'week'
+        ? sql`now() - interval '7 days'`
+        : range === 'month'
+          ? sql`now() - interval '30 days'`
+          : range === 'year'
+            ? sql`now() - interval '365 days'`
+            : sql`'-infinity'::timestamptz`;
+
+    const rows = await sql`
+      SELECT page_slug, count(*) AS views
+      FROM page_views
+      WHERE user_id = ${userId}
+        AND via_custom_domain = ${viaCustomDomain}
+        AND viewed_at >= date_trunc('day', ${startExpr})
+      GROUP BY page_slug
+    `;
+
+    return new Map(
+      rows.map((row) => [row.pageSlug as string | null, Number(row.views)]),
+    );
+  } catch (error) {
+    console.error('Failed to get page views by page:', error);
+    return new Map();
   }
 };
