@@ -1,5 +1,7 @@
-import { getUserLlmsTxt } from '@/lib/server/llmsTxt';
-import { SITE_URL } from '@/lib/site';
+import {
+  getCanonicalBaseForUsername,
+  getUserLlmsTxt,
+} from '@/lib/server/llmsTxt';
 
 // portfoliofy.site/{username}/llms.txt: one person, for agents that land on
 // the main domain rather than a personal one.
@@ -10,7 +12,10 @@ export async function GET(
   const { username } = await params;
   const body = username.includes('.')
     ? null
-    : await getUserLlmsTxt(username, `${SITE_URL}/${username}`);
+    : await getUserLlmsTxt(
+        username,
+        await getCanonicalBaseForUsername(username),
+      );
 
   if (!body) return new Response('Not found', { status: 404 });
 

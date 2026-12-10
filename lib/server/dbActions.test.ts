@@ -271,3 +271,67 @@ describe('restoreResumeSnapshot', () => {
     expect(sqlMock.mock.calls[0][0].join('?')).toContain('user_id =');
   });
 });
+
+describe('storeResume page edit dates', () => {
+  // The smallest profile the schema accepts, with one post.
+  const profile = (content: string) => ({
+    header: {
+      name: 'Ada',
+      shortAbout: '',
+      location: '',
+      contacts: [],
+      skills: [],
+    },
+    summary: '',
+    workExperience: [],
+    education: [],
+    pages: [{ id: 'p1', type: 'page', title: 'Notes', slug: 'notes', content }],
+  });
+
+  beforeEach(() => {
+    sqlMock.mockReset();
+  });
+
+  function writtenJson() {
+    const insert = sqlMock.mock.calls.find(([parts]) =>
+      parts.join('?').includes('INSERT INTO resumes'),
+    );
+    // The values after the template: user id, status, then the profile JSON.
+    const json = insert!
+      .slice(1)
+      .find((v) => typeof v === 'string' && v.startsWith('{'));
+    return JSON.parse(json as string);
+  }
+
+  it('stamps a post that was edited', async () => {
+    sqlMock
+      .mockResolvedValueOnce([
+        { status: 'live', resumeData: profile('<p>old</p>'), version: 3 },
+      ])
+      .mockResolvedValueOnce([{ version: 4 }]);
+
+    await storeResume('user-1', {
+      status: 'live',
+      version: 3,
+      resumeData: profile('<p>new</p>') as never,
+    });
+
+    expect(writtenJson().pages[0].updatedAt).toEqual(expect.any(String));
+  });
+
+  it('does not stamp a post that was not edited', async () => {
+    sqlMock
+      .mockResolvedValueOnce([
+        { status: 'live', resumeData: profile('<p>same</p>'), version: 3 },
+      ])
+      .mockResolvedValueOnce([{ version: 4 }]);
+
+    await storeResume('user-1', {
+      status: 'live',
+      version: 3,
+      resumeData: profile('<p>same</p>') as never,
+    });
+
+    expect(writtenJson().pages[0]).not.toHaveProperty('updatedAt');
+  });
+});

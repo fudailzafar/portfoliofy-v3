@@ -15,6 +15,33 @@ export function serializeJsonLd(data: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
+// One stable id for a person, so the profile and their posts name the same
+// entity. `url` is the profile's canonical address.
+export const personId = (profileUrl: string) => `${profileUrl}#person`;
+
+// BreadcrumbList for a post: the person's profile, then the post. Both are
+// already shown on the page (the author link and the title).
+export function buildPostBreadcrumbJsonLd({
+  authorName,
+  authorUrl,
+  postTitle,
+  postUrl,
+}: {
+  authorName: string;
+  authorUrl: string;
+  postTitle: string;
+  postUrl: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: authorName, item: authorUrl },
+      { '@type': 'ListItem', position: 2, name: postTitle, item: postUrl },
+    ],
+  };
+}
+
 const isCurrent = (end?: string | null) => !end || /^now$/i.test(end.trim());
 
 // schema.org ProfilePage for a public profile, so search engines and agents
@@ -25,11 +52,13 @@ export function buildProfileJsonLd({
   url,
   image,
   dateCreated,
+  dateModified,
 }: {
   resume: ResumeDataSchemaType;
   url: string;
   image?: string;
   dateCreated?: string | Date | null;
+  dateModified?: string | Date | null;
 }) {
   const { header } = resume;
   const contacts = (resume.contacts || []).filter((c) => !c.hidden);
@@ -62,6 +91,7 @@ export function buildProfileJsonLd({
 
   const person = {
     '@type': 'Person',
+    '@id': personId(url),
     name: header.name,
     url,
     ...(image && { image }),
@@ -79,6 +109,7 @@ export function buildProfileJsonLd({
 
   const summary = stripHtml(resume.summary);
   const created = dateCreated ? new Date(dateCreated) : null;
+  const modified = dateModified ? new Date(dateModified) : null;
 
   return {
     '@context': 'https://schema.org',
@@ -87,6 +118,8 @@ export function buildProfileJsonLd({
     ...(summary && { description: summary }),
     ...(created &&
       !isNaN(created.getTime()) && { dateCreated: created.toISOString() }),
+    ...(modified &&
+      !isNaN(modified.getTime()) && { dateModified: modified.toISOString() }),
     mainEntity: person,
   };
 }
