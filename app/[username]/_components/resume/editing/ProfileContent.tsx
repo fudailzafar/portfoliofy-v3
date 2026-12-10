@@ -21,6 +21,7 @@ import {
   WritingTab,
   WritingPiecesTab,
   ExhibitionsTab,
+  GalleryTab,
 } from './tabs';
 import { ImportDataTab } from './ImportDataTab';
 import { CaretLeftIcon } from '@phosphor-icons/react/ssr';
@@ -177,6 +178,12 @@ export function ProfileContent({
         )}
         {activeTab.startsWith('writing_') && (
           <WritingTab filter={activeTab.split('_')[1] as any} />
+        )}
+        {activeTab === 'gallery_photos' && (
+          <GalleryTab
+            key={saveTrigger}
+            setProjectToDelete={setProjectToDelete('galleryPhoto')}
+          />
         )}
         {activeTab === 'exhibitions' && (
           <ExhibitionsTab

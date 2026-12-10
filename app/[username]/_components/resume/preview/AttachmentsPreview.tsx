@@ -13,7 +13,7 @@ const THEME_CLASS =
 const CARRIED_CLASS = /^(theme-\w+|typography-\w+|font-(sans|serif|mono))$/;
 
 // The theme, typography and font classes of the nearest themed ancestor.
-function themeClassesAbove(el: HTMLElement | null): string {
+export function themeClassesAbove(el: HTMLElement | null): string {
   let node: HTMLElement | null = el;
   while (node && !Array.from(node.classList).some((c) => THEME_CLASS.test(c))) {
     node = node.parentElement;

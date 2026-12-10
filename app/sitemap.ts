@@ -5,6 +5,7 @@ import { getAllPageAttachments } from '@/lib/resume';
 import type { ResumeDataSchemaType } from '@/lib/resume';
 import { getUserData } from './[username]/utils';
 import { SITE_URL, classifyHost } from '@/lib/site';
+import { visibleTabs } from '@/lib/seo';
 
 // A real date or none: a lastmod that always says "now" teaches crawlers to
 // ignore it, and Google recrawls edited profiles from this date.
@@ -13,7 +14,8 @@ const toDate = (value?: string | Date | null) => {
   return date && !isNaN(date.getTime()) ? date : undefined;
 };
 
-// The profile, its Writing tab when it has published posts, and each post.
+// The profile, its Writing and Gallery tabs when they have something public,
+// and each post. The Gallery entry lists its images for image search.
 function profileEntries(
   baseUrl: string,
   resumeData: ResumeDataSchemaType,
@@ -22,20 +24,23 @@ function profileEntries(
 ): MetadataRoute.Sitemap {
   const pages = getAllPageAttachments(resumeData);
   const lastModified = toDate(updatedAt);
-  const writingEnabled = resumeData.preferences?.writingEnabled !== false;
+  const galleryImages = (resumeData.gallery || [])
+    .filter((p) => !p.hidden && p.type === 'image' && p.url)
+    .map((p) => p.url as string);
+  const tabs = visibleTabs(resumeData).filter(
+    (tab) => tab !== 'about' && (tab !== 'writing' || pages.length > 0),
+  );
 
   return [
     { url: baseUrl, lastModified, changeFrequency: 'weekly', priority },
-    ...(writingEnabled && pages.length > 0
-      ? [
-          {
-            url: `${baseUrl}?tab=writing`,
-            lastModified,
-            changeFrequency: 'weekly' as const,
-            priority: priority - 0.1,
-          },
-        ]
-      : []),
+    ...tabs.map((tab) => ({
+      url: `${baseUrl}?tab=${tab}`,
+      lastModified,
+      changeFrequency: 'weekly' as const,
+      priority: priority - 0.1,
+      ...(tab === 'gallery' &&
+        galleryImages.length > 0 && { images: galleryImages }),
+    })),
     ...pages.map((page) => ({
       url: `${baseUrl}/${page.slug}`,
       lastModified: toDate(page.updatedAt || page.createdAt),

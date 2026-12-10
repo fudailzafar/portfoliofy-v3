@@ -37,7 +37,7 @@ describe('changedUrls', () => {
     expect(changedUrls(base, { pages: [] } as any, since)).toEqual([base]);
   });
 
-  it('adds only public posts edited in this save', () => {
+  it('adds the visible tabs and only public posts edited in this save', () => {
     const resumeData = {
       pages: [
         page('new-post', '2026-12-10T10:00:01Z'),
@@ -48,6 +48,7 @@ describe('changedUrls', () => {
     } as any;
     expect(changedUrls(base, resumeData, since)).toEqual([
       base,
+      `${base}?tab=writing`,
       `${base}/new-post`,
     ]);
   });

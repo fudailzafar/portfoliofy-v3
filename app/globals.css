@@ -97,6 +97,10 @@
     @apply bg-surface-1 text-content-primary;
     overscroll-behavior-y: none;
   }
+  /* The Gallery grid runs wider than the page column; clip, don't scroll. */
+  body {
+    overflow-x: clip;
+  }
 }
 
 /* Custom prose link styling */

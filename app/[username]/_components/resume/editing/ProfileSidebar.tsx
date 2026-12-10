@@ -21,7 +21,12 @@ import { SidebarButton } from './SidebarButton';
 import React, { useState } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { useResumeStore } from '@/store/useResumeStore';
-import { UserIcon, PencilSimpleIcon, NutIcon } from '@phosphor-icons/react/ssr';
+import {
+  UserIcon,
+  PencilSimpleIcon,
+  ImagesIcon,
+  NutIcon,
+} from '@phosphor-icons/react/ssr';
 import {
   Tooltip,
   TooltipContent,
@@ -41,6 +46,9 @@ interface ProfileSidebarProps {
 }
 
 const WRITING_TABS = ['writing_all', 'writing_published', 'writing_drafts'];
+const GALLERY_TABS = ['gallery_photos'];
+
+type Group = 'profile' | 'writing' | 'gallery' | 'account';
 
 export function ProfileSidebar({
   activeTab,
@@ -64,12 +72,14 @@ export function ProfileSidebar({
     'settings',
   ];
 
-  const groupOf = (tab: string): 'profile' | 'writing' | 'account' =>
+  const groupOf = (tab: string): Group =>
     accountTabs.includes(tab)
       ? 'account'
       : WRITING_TABS.includes(tab)
         ? 'writing'
-        : 'profile';
+        : GALLERY_TABS.includes(tab)
+          ? 'gallery'
+          : 'profile';
 
   const [activeGroup, setActiveGroup] = useState(groupOf(activeTab));
 
@@ -78,12 +88,14 @@ export function ProfileSidebar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
-  const handleGroupChange = (group: 'profile' | 'writing' | 'account') => {
+  const handleGroupChange = (group: Group) => {
     setActiveGroup(group);
     if (group === 'profile' && groupOf(activeTab) !== 'profile') {
       setActiveTab('general');
     } else if (group === 'writing' && groupOf(activeTab) !== 'writing') {
       setActiveTab('writing_all');
+    } else if (group === 'gallery' && groupOf(activeTab) !== 'gallery') {
+      setActiveTab('gallery_photos');
     } else if (group === 'account' && groupOf(activeTab) !== 'account') {
       setActiveTab('personal_domain');
     }
@@ -92,10 +104,23 @@ export function ProfileSidebar({
   const resume = useResumeStore((state) => state.resume);
   const updateResume = useResumeStore((state) => state.updateResume);
   const isWritingEnabled = resume?.preferences?.writingEnabled !== false;
+  const isGalleryEnabled = resume?.preferences?.galleryEnabled === true;
+  const setPreference = (
+    key: 'writingEnabled' | 'galleryEnabled',
+    value: boolean,
+  ) =>
+    updateResume({
+      preferences: {
+        writingEnabled: isWritingEnabled,
+        galleryEnabled: isGalleryEnabled,
+        [key]: value,
+      },
+    });
 
   const groups = [
     { id: 'profile', label: 'Profile', icon: UserIcon },
     { id: 'writing', label: 'Writing', icon: PencilSimpleIcon },
+    { id: 'gallery', label: 'Gallery', icon: ImagesIcon },
     { id: 'account', label: 'Account', icon: NutIcon },
   ] as const;
 
@@ -200,12 +225,7 @@ export function ProfileSidebar({
                 <Switch
                   checked={isWritingEnabled}
                   onCheckedChange={(checked) =>
-                    updateResume({
-                      preferences: {
-                        ...(resume?.preferences || {}),
-                        writingEnabled: checked,
-                      },
-                    })
+                    setPreference('writingEnabled', checked)
                   }
                   className="data-[state=checked]:bg-blue-600"
                 />
@@ -232,6 +252,30 @@ export function ProfileSidebar({
                 isActive={activeTab === 'writing_drafts'}
                 onClick={() => {
                   setActiveTab('writing_drafts');
+                  setShowMobileMenu(false);
+                }}
+              />
+            </>
+          ) : activeGroup === 'gallery' ? (
+            <>
+              <div className="mb-2 ml-4 flex items-center justify-between px-6 py-4">
+                <span className="text-[14px] text-content-secondary">
+                  Enable gallery tab
+                </span>
+                <Switch
+                  checked={isGalleryEnabled}
+                  onCheckedChange={(checked) =>
+                    setPreference('galleryEnabled', checked)
+                  }
+                  className="data-[state=checked]:bg-blue-600"
+                />
+              </div>
+
+              <SidebarButton
+                label="Photos"
+                isActive={activeTab === 'gallery_photos'}
+                onClick={() => {
+                  setActiveTab('gallery_photos');
                   setShowMobileMenu(false);
                 }}
               />
