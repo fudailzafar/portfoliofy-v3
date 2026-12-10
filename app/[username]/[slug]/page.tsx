@@ -19,6 +19,7 @@ import {
   personId,
   serializeJsonLd,
 } from '@/lib/jsonLd';
+import { metaDescription } from '@/lib/seo';
 
 // "Published" is the date shown on the post (the author can set it); "modified"
 // is the last real edit, never earlier than that date.
@@ -46,9 +47,6 @@ export async function generateMetadata({
 
   // notFound() here too, or Next commits to a 200 before the page body runs.
   if (!resolved) notFound();
-
-  const stripHtml = (html?: string) =>
-    html ? html.replace(/<[^>]*>?/gm, '').trim() : '';
 
   const design = resolved.resumeData.design;
   const customFavicon =
@@ -90,7 +88,7 @@ export async function generateMetadata({
   return {
     title: `${resolved.page.title}`,
     ...(isProtected && { robots: { index: false, follow: false } }),
-    description: stripHtml(resolved.page.content).slice(0, 200),
+    description: metaDescription(resolved.page.content),
     icons: customFavicon ? { icon: customFavicon } : undefined,
     alternates: {
       canonical: canonicalUrl,
@@ -103,7 +101,7 @@ export async function generateMetadata({
       ...(modifiedTime && { modifiedTime }),
       authors: [authorUrl],
       title: `${resolved.page.title}`,
-      description: stripHtml(resolved.page.content).slice(0, 200),
+      description: metaDescription(resolved.page.content),
       images: [
         {
           url: `${SITE_URL}/${username}/${slug}/og`,

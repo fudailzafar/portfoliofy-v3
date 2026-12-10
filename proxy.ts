@@ -13,7 +13,8 @@ export default async function middleware(req: NextRequest) {
   const isMetadataRoute =
     req.nextUrl.pathname === '/robots.txt' ||
     req.nextUrl.pathname === '/sitemap.xml' ||
-    req.nextUrl.pathname === '/llms.txt';
+    req.nextUrl.pathname === '/llms.txt' ||
+    req.nextUrl.pathname === '/indexnow-key.txt';
 
   if (host.kind !== 'main') {
     // A user's subdomain or custom domain serves that user's profile:

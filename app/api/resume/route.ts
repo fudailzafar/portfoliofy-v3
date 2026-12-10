@@ -5,11 +5,12 @@ import {
   storeResume,
 } from '@/lib/server/dbActions';
 import { auth } from '@/auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { revalidateTag } from 'next/cache';
 import { checkRateLimit } from '@/lib/server/rateLimit';
 import { toOwnerResume } from '@/lib/server/pagePasswords';
+import { notifySearchEngines } from '@/lib/server/indexNow';
 
 const RESUME_SAVE_MAX_REQUESTS = 30;
 const RESUME_SAVE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
@@ -77,9 +78,12 @@ export async function POST(
       );
     }
 
-    const version = await storeResume(session.user.id, body as Resume);
+    const userId = session.user.id;
+    const since = new Date();
+    const version = await storeResume(userId, body as Resume);
     // @ts-expect-error Next.js 16 Canary types require second profile argument
-    revalidateTag(`resume-v2-${session.user.id}`);
+    revalidateTag(`resume-v2-${userId}`);
+    after(() => notifySearchEngines(userId, since));
     return NextResponse.json({ success: true, version });
   } catch (error) {
     if (error instanceof z.ZodError) {

@@ -50,11 +50,13 @@ interface MediaUploadDialogProps {
 interface SortableAttachmentProps {
   attachment: AttachmentSchemaType;
   onRemove: (id: string) => void;
+  onAltChange: (id: string, alt: string) => void;
 }
 
 function SortableAttachmentRow({
   attachment,
   onRemove,
+  onAltChange,
 }: SortableAttachmentProps) {
   const {
     attributes,
@@ -93,18 +95,23 @@ function SortableAttachmentRow({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={attachment.url}
-            alt={attachment.filename || ''}
+            alt={attachment.alt || ''}
             className="h-full w-full object-cover"
           />
         )}
       </div>
-      <div className="flex-1 truncate">
-        <p className="text-sm font-medium">
-          {attachment.width} × {attachment.height}
-        </p>
+      <div className="min-w-0 flex-1 space-y-1">
         <p className="truncate text-xs text-content-muted">
-          {attachment.filename}
+          {attachment.filename} · {attachment.width} × {attachment.height}
         </p>
+        <input
+          aria-label={`Alt text for ${attachment.filename || 'this file'}`}
+          value={attachment.alt || ''}
+          onChange={(e) => onAltChange(attachment.id, e.target.value)}
+          maxLength={500}
+          placeholder="Alt text: describe what it shows…"
+          className="h-8 w-full rounded-md bg-surface-1 px-2.5 text-base text-content-primary outline-none placeholder:text-content-muted focus-visible:ring-2 focus-visible:ring-border-strong sm:text-sm"
+        />
       </div>
       <button
         onClick={() => onRemove(attachment.id)}
@@ -246,6 +253,12 @@ export function MediaUploadDialog({
     setUploadedAttachments((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleAltChange = (id: string, alt: string) => {
+    setUploadedAttachments((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, alt } : item)),
+    );
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -317,6 +330,7 @@ export function MediaUploadDialog({
                         key={att.id}
                         attachment={att}
                         onRemove={handleRemove}
+                        onAltChange={handleAltChange}
                       />
                     ))}
                   </div>

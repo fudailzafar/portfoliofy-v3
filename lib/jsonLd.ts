@@ -107,6 +107,24 @@ export function buildProfileJsonLd({
     ...(sameAs.length > 0 && { sameAs }),
   };
 
+  // Projects and side projects, so agents can name this person's work.
+  const works = [...(resume.projects || []), ...(resume.sideProjects || [])]
+    .filter((p) => !p.hidden && p.title)
+    .map((p) => {
+      const description = stripHtml(p.description);
+      const image = p.attachments?.find((a) => a.type === 'image')?.url;
+      return {
+        '@type': 'CreativeWork',
+        name: p.title,
+        creator: { '@id': personId(url) },
+        // The year picker also offers "Ongoing", which is not a date.
+        ...(/^\d{4}$/.test(p.year || '') && { dateCreated: p.year }),
+        ...(description && { description }),
+        ...(p.link?.startsWith('http') && { url: p.link }),
+        ...(image && { image }),
+      };
+    });
+
   const summary = stripHtml(resume.summary);
   const created = dateCreated ? new Date(dateCreated) : null;
   const modified = dateModified ? new Date(dateModified) : null;
@@ -121,5 +139,6 @@ export function buildProfileJsonLd({
     ...(modified &&
       !isNaN(modified.getTime()) && { dateModified: modified.toISOString() }),
     mainEntity: person,
+    ...(works.length > 0 && { hasPart: works }),
   };
 }

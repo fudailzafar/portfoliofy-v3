@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { revalidateTag } from 'next/cache';
+import { after } from 'next/server';
 import { z as zod3 } from 'zod';
 import { z } from 'zod-v4';
 import {
@@ -15,6 +16,7 @@ import {
   undoLastResumeChange,
 } from '@/lib/server/dbActions';
 import { checkRateLimit } from '@/lib/server/rateLimit';
+import { notifySearchEngines } from '@/lib/server/indexNow';
 import { SITE_URL } from '@/lib/site';
 import {
   addItem,
@@ -74,6 +76,7 @@ async function saveEdit(
   userId: string,
   edit: (data: ResumeData) => ResumeData,
 ): Promise<number> {
+  const since = new Date();
   const attempt = async () => {
     const resume = await getResume(userId);
     if (!resume?.resumeData) {
@@ -94,6 +97,7 @@ async function saveEdit(
     version = await attempt();
   }
   revalidateResume(userId);
+  after(() => notifySearchEngines(userId, since));
   return version;
 }
 

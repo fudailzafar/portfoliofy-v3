@@ -86,13 +86,41 @@ export async function getUserLlmsTxt(
   const { resume } = await getUserData(identifier);
   if (!resume?.resumeData) return null;
 
-  const { header, summary } = resume.resumeData;
+  const { header, summary, workExperience, projects, sideProjects } =
+    resume.resumeData;
   const bio = stripHtml(summary).slice(0, 300);
+  const updated = resume.updatedAt ? new Date(resume.updatedAt) : null;
 
   let out = `# ${oneLine(header.name)}\n`;
   if (header.shortAbout) out += `\n> ${oneLine(header.shortAbout)}\n`;
   if (bio) out += `\n${bio}\n`;
   out += `\nProfile: ${baseUrl}\n`;
+  if (updated && !isNaN(updated.getTime())) {
+    out += `Updated: ${updated.toISOString().slice(0, 10)}\n`;
+  }
+
+  const work = (workExperience || []).filter((w) => !w.hidden);
+  if (work.length > 0) {
+    out += `\n## Work\n\n`;
+    for (const w of work) {
+      const years = [w.start, w.end || 'now'].filter(Boolean).join('–');
+      out += `- ${oneLine(w.title)} at ${oneLine(w.company)} (${years})\n`;
+    }
+  }
+
+  const works = [...(projects || []), ...(sideProjects || [])].filter(
+    (p) => !p.hidden && p.title,
+  );
+  if (works.length > 0) {
+    out += `\n## Projects\n\n`;
+    for (const p of works) {
+      const name = p.link?.startsWith('http')
+        ? `[${oneLine(p.title)}](${p.link})`
+        : oneLine(p.title);
+      const about = oneLine(stripHtml(p.description)).slice(0, 160);
+      out += `- ${name}${p.year ? ` (${p.year})` : ''}${about ? `: ${about}` : ''}\n`;
+    }
+  }
 
   const posts = getAllPageAttachments(resume.resumeData)
     .map((p) => ({

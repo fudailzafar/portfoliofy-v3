@@ -47,6 +47,13 @@ export const AttachmentSchema = z.object({
   filename: z.string().optional().describe('Original filename'),
   width: z.number().optional().describe('Width of the media'),
   height: z.number().optional().describe('Height of the media'),
+  alt: z
+    .string()
+    .max(500)
+    .optional()
+    .describe(
+      'Alt text: what the image or video shows, for screen readers and search',
+    ),
   // Page-only fields — optional so image/video attachments are unaffected.
   title: z.string().optional().describe('Title of the page'),
   slug: z.string().optional().describe('URL slug of the page, unique per user'),

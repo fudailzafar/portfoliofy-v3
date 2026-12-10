@@ -220,7 +220,7 @@ function Media({
   return attachment.type === 'video' ? (
     <video
       src={src}
-      aria-label={label}
+      aria-label={attachment.alt || label}
       autoPlay
       loop
       muted
@@ -231,7 +231,7 @@ function Media({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt={label}
+      alt={attachment.alt || label}
       draggable={false}
       className="block h-full w-full object-contain"
     />

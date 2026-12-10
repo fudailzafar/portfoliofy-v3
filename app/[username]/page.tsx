@@ -18,6 +18,7 @@ import { getVisitorKey } from '@/lib/server/visitorKey';
 import { ProfileUrlProvider } from '@/lib/ProfileUrlContext';
 import { SITE_URL, classifyHost } from '@/lib/site';
 import { buildProfileJsonLd, serializeJsonLd } from '@/lib/jsonLd';
+import { metaDescription, profileTitle, shownTab } from '@/lib/seo';
 
 const EditProfileDialog = dynamic(() =>
   import('@/app/[username]/_components/resume/editing/EditProfileDialog').then(
@@ -30,11 +31,15 @@ const LiveResumeWrapper = dynamic(() =>
     (mod) => mod.LiveResumeWrapper,
   ),
 );
+type ProfilePageProps = {
+  params: Promise<{ username: string }>;
+  searchParams: Promise<{ tab?: string | string[] }>;
+};
+
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ username: string }>;
-}): Promise<Metadata> {
+  searchParams,
+}: ProfilePageProps): Promise<Metadata> {
   const { username } = await params;
   const { user_id, resume } = await getUserData(username);
 
@@ -49,9 +54,14 @@ export async function generateMetadata({
     };
   }
 
-  const stripHtml = (html: string) =>
-    html ? html.replace(/<[^>]*>?/gm, '') : '';
-  const plainSummary = stripHtml(resume.resumeData.summary);
+  const { header } = resume.resumeData;
+  const tab = shownTab((await searchParams).tab, resume.resumeData);
+  const description = metaDescription(
+    resume.resumeData.summary,
+    header.shortAbout,
+  );
+  const title =
+    tab === 'writing' ? `Writing by ${header.name}` : profileTitle(header);
 
   const design = resume.resumeData.design;
   const customOgImage =
@@ -64,21 +74,24 @@ export async function generateMetadata({
       : undefined;
 
   const customDomain = await getCachedCustomDomainByUserId(user_id);
-  const canonicalUrl = getCanonicalUrl(username, customDomain);
+  const profileUrl = getCanonicalUrl(username, customDomain);
+  const canonicalUrl =
+    tab === 'about' ? profileUrl : `${profileUrl}?tab=${tab}`;
 
   return {
-    title: `${resume.resumeData.header.name}`,
-    description: plainSummary,
+    title,
+    description,
     icons: customFavicon ? { icon: customFavicon } : undefined,
     alternates: {
       canonical: canonicalUrl,
       // The plain-text summary of this person, for AI tools.
-      types: { 'text/plain': `${canonicalUrl}/llms.txt` },
+      types: { 'text/plain': `${profileUrl}/llms.txt` },
     },
     openGraph: {
       type: 'website',
-      title: `${resume.resumeData.header.name}`,
-      description: plainSummary,
+      url: canonicalUrl,
+      title,
+      description,
       images: [
         {
           url: customOgImage || `${SITE_URL}/${username}/og`,
@@ -96,9 +109,8 @@ export async function generateMetadata({
 
 export default async function ProfilePage({
   params,
-}: {
-  params: Promise<{ username: string }>;
-}) {
+  searchParams,
+}: ProfilePageProps) {
   const { username } = await params;
 
   const { user_id, resume, userProfile } = await getUserData(username);
@@ -112,6 +124,7 @@ export default async function ProfilePage({
   if (!resume?.resumeData || resume.status !== 'live')
     redirect(`/?idNotFound=${user_id}`);
 
+  const initialTab = shownTab((await searchParams).tab, resume.resumeData);
   const visitorKey = await getVisitorKey();
   after(() => recordPageView(user_id, username.includes('.'), visitorKey));
 
@@ -165,6 +178,7 @@ export default async function ProfilePage({
               userProfile={userProfile || undefined}
               applyTheme={isPersonalDomainView}
               username={username}
+              initialTab={initialTab}
             />
           ) : (
             <div
@@ -191,6 +205,7 @@ export default async function ProfilePage({
                   !!resume?.resumeData?.design?.hideSocialFeatures
                 }
                 isPersonalDomainView={isPersonalDomainView}
+                initialTab={initialTab}
               />
             </div>
           )}
