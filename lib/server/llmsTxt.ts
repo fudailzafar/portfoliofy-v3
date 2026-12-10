@@ -3,6 +3,7 @@ import { getUserData } from '@/app/[username]/utils';
 import { estimateReadMinutes, getAllPageAttachments } from '@/lib/resume';
 import { SITE_URL } from '@/lib/site';
 import { getCanonicalUrl } from '@/lib/utils';
+import { visibleTabs } from '@/lib/seo';
 import {
   getCachedCustomDomainByUserId,
   getCachedUserIdByUsername,
@@ -119,6 +120,14 @@ export async function getUserLlmsTxt(
         : oneLine(p.title);
       const about = oneLine(stripHtml(p.description)).slice(0, 160);
       out += `- ${name}${p.year ? ` (${p.year})` : ''}${about ? `: ${about}` : ''}\n`;
+    }
+  }
+
+  if (visibleTabs(resume.resumeData).includes('gallery')) {
+    const photos = (resume.resumeData.gallery || []).filter((p) => !p.hidden);
+    out += `\n## Gallery\n\n[${photos.length} photos and videos](${baseUrl}?tab=gallery)\n`;
+    for (const photo of photos.filter((p) => p.caption).slice(0, 50)) {
+      out += `- ${oneLine(photo.caption)}\n`;
     }
   }
 

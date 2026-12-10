@@ -29,12 +29,19 @@ import { Volunteering } from './preview/Volunteering';
 import { EmptyProfileState } from './preview/EmptyProfileState';
 import { PublicEmptyProfileState } from './preview/PublicEmptyProfileState';
 import { PublicWritingList } from './preview/PublicWritingList';
+import { PublicGallery } from './preview/PublicGallery';
 import { normalizeSectionOrder } from '@/lib/resume';
 import { visibleTabs, type ProfileTab } from '@/lib/seo';
 import { ResumePagesProvider } from '@/lib/ResumePagesContext';
 
 // Snappy spring for the sliding tab underline.
 const TAB_SPRING = { type: 'spring', stiffness: 700, damping: 50 } as const;
+
+const TAB_LABELS: Record<ProfileTab, string> = {
+  about: 'About',
+  writing: 'Writing',
+  gallery: 'Gallery',
+};
 
 const SECTION_COMPONENTS: Record<string, React.FC<any>> = {
   work: WorkExperience,
@@ -163,7 +170,7 @@ export const FullResume = ({
     }
   };
 
-  const isWritingEnabled = visibleTabs(resume).includes('writing');
+  const tabs = visibleTabs(resume);
 
   // Must match Summary.tsx's own emptiness check.
   const hasSummary = !(
@@ -172,12 +179,11 @@ export const FullResume = ({
     resume.summary === '<p></p>'
   );
 
-  // Fall back to About if the selected Writing tab disappears.
+  // Fall back to About if the selected tab disappears.
+  const isActiveTabShown = tabs.includes(activeTab);
   useEffect(() => {
-    if (!isWritingEnabled && activeTab === 'writing') {
-      setActiveTab('about');
-    }
-  }, [isWritingEnabled, activeTab]);
+    if (!isActiveTabShown) setActiveTab('about');
+  }, [isActiveTabShown]);
 
   return (
     <ResumePagesProvider pages={resume.pages || []}>
@@ -195,45 +201,29 @@ export const FullResume = ({
           hideSocialFeatures={hideSocialFeatures}
         />
 
-        {isWritingEnabled ? (
+        {tabs.length > 1 ? (
           <div
             ref={tabBarRef}
             className="flex w-full items-center gap-6 pt-1 print:hidden"
           >
-            <button
-              onClick={() => handleTabChange('about')}
-              className={`relative h-8 text-sm leading-8 ${
-                activeTab === 'about'
-                  ? 'text-theme-primary'
-                  : 'text-theme-muted'
-              }`}
-            >
-              About
-              {activeTab === 'about' && (
-                <motion.div
-                  layoutId="publicProfileTabIndicator"
-                  transition={TAB_SPRING}
-                  className="absolute -bottom-px left-0 right-0 h-px bg-theme-primary"
-                />
-              )}
-            </button>
-            <button
-              onClick={() => handleTabChange('writing')}
-              className={`relative h-8 text-sm leading-8 ${
-                activeTab === 'writing'
-                  ? 'text-theme-primary'
-                  : 'text-theme-muted'
-              }`}
-            >
-              Writing
-              {activeTab === 'writing' && (
-                <motion.div
-                  layoutId="publicProfileTabIndicator"
-                  transition={TAB_SPRING}
-                  className="absolute -bottom-px left-0 right-0 h-px bg-theme-primary"
-                />
-              )}
-            </button>
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                onClick={() => handleTabChange(tab)}
+                className={`relative h-8 text-sm leading-8 ${
+                  activeTab === tab ? 'text-theme-primary' : 'text-theme-muted'
+                }`}
+              >
+                {TAB_LABELS[tab]}
+                {activeTab === tab && (
+                  <motion.div
+                    layoutId="publicProfileTabIndicator"
+                    transition={TAB_SPRING}
+                    className="absolute -bottom-px left-0 right-0 h-px bg-theme-primary"
+                  />
+                )}
+              </button>
+            ))}
           </div>
         ) : hasSummary ? (
           <div className="flex w-full items-center gap-6 pt-1 print:hidden">
@@ -274,7 +264,7 @@ export const FullResume = ({
                 );
               })}
             </motion.div>
-          ) : (
+          ) : activeTab === 'writing' ? (
             <motion.div
               key="writing"
               initial={{ opacity: 0 }}
@@ -287,6 +277,16 @@ export const FullResume = ({
                 username={username}
                 isPersonalDomainView={isPersonalDomainView}
               />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="gallery"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <PublicGallery photos={resume.gallery} />
             </motion.div>
           )}
         </AnimatePresence>

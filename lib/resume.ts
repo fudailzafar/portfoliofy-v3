@@ -92,6 +92,22 @@ export const AttachmentSchema = z.object({
 
 export type AttachmentSchemaType = z.infer<typeof AttachmentSchema>;
 
+// Gallery tab: each photo or video, with an optional caption.
+export const GalleryPhotoSchema = AttachmentSchema.extend({
+  caption: z
+    .string()
+    .max(300)
+    .optional()
+    .default('')
+    .describe('Caption shown under the photo in the viewer'),
+});
+export type GalleryPhotoSchemaType = z.infer<typeof GalleryPhotoSchema>;
+
+// shortcut: photos live in resume_data, so every save and profile view carries
+// the whole list (~430 bytes each); move them to their own table if people
+// need more than this.
+export const GALLERY_MAX_PHOTOS = 300;
+
 // Resolves an item's page stubs to full pages, dropping stubs to deleted pages.
 export function resolveAttachedPages(
   attachments: AttachmentSchemaType[] | undefined,
@@ -671,14 +687,21 @@ export const ResumeDataSchema = z.object({
   awards: AwardsSection.optional().default([]),
   certifications: CertificationsSection.optional().default([]),
   contacts: ContactSection.optional().default([]),
+  gallery: z
+    .array(GalleryPhotoSchema)
+    .max(GALLERY_MAX_PHOTOS)
+    .optional()
+    .default([]),
   // Single source of truth for pages; items reference them by id.
   pages: z.array(AttachmentSchema).optional().default([]),
   preferences: z
     .object({
       writingEnabled: z.boolean().optional().default(true),
+      // Off until the owner turns the Gallery tab on.
+      galleryEnabled: z.boolean().optional().default(false),
     })
     .optional()
-    .default({ writingEnabled: true }),
+    .default({ writingEnabled: true, galleryEnabled: false }),
   sectionOrder: z.array(z.string()).optional().default(DEFAULT_SECTION_ORDER),
   design: z
     .object({

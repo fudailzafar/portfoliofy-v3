@@ -17,3 +17,4 @@ export { WritingTab } from './WritingTab';
 export { WritingPiecesTab } from './WritingPiecesTab';
 export { ExhibitionsTab } from './ExhibitionsTab';
 export * from './PrintTab';
+export { GalleryTab } from './GalleryTab';

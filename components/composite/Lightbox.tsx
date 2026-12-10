@@ -33,7 +33,8 @@ const PILL_CLASS =
   'pointer-events-auto mx-1.5 flex h-9 items-center rounded-3xl bg-[var(--theme-glass)] px-[18px] text-[14px] font-medium text-theme-primary shadow-[0_0_0_1px_var(--theme-faint-border)] backdrop-blur-[5px]';
 
 interface LightboxProps {
-  attachments: AttachmentSchemaType[];
+  // Gallery photos carry a caption, shown between Close and the count.
+  attachments: (AttachmentSchemaType & { caption?: string })[];
   currentIndex: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -174,6 +175,18 @@ export function Lightbox({
                           >
                             Close
                           </button>
+                          {attachments[currentIndex]?.caption && (
+                            <p
+                              className={cn(
+                                PILL_CLASS,
+                                'mx-auto min-w-0 max-w-[60%] font-normal',
+                              )}
+                            >
+                              <span className="truncate">
+                                {attachments[currentIndex].caption}
+                              </span>
+                            </p>
+                          )}
                           {count > 1 && (
                             <div
                               aria-hidden="true"

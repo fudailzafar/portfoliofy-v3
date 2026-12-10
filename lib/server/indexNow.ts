@@ -6,6 +6,7 @@ import {
 import { getRedis } from './rateLimit';
 import { getAllPageAttachments, type ResumeDataSchemaType } from '@/lib/resume';
 import { getCanonicalUrl } from '@/lib/utils';
+import { visibleTabs } from '@/lib/seo';
 
 // IndexNow tells Bing, Copilot, ChatGPT search, Yandex and others that a URL
 // changed. Google doesn't take pings; it rereads the sitemap's lastmod.
@@ -16,7 +17,7 @@ const PING_INTERVAL_S = 6 * 60 * 60;
 // Served on every host, so each custom domain proves it owns its URLs.
 export const INDEXNOW_KEY_PATH = '/indexnow-key.txt';
 
-/** The profile, plus each public post edited at or after `since`. */
+/** The profile and its tabs, plus each public post edited at or after `since`. */
 export function changedUrls(
   baseUrl: string,
   resumeData: ResumeDataSchemaType,
@@ -25,7 +26,10 @@ export function changedUrls(
   const editedPosts = getAllPageAttachments(resumeData)
     .filter((p) => p.updatedAt && new Date(p.updatedAt) >= since)
     .map((p) => `${baseUrl}/${p.slug}`);
-  return [baseUrl, ...editedPosts];
+  const tabs = visibleTabs(resumeData)
+    .filter((tab) => tab !== 'about')
+    .map((tab) => `${baseUrl}?tab=${tab}`);
+  return [baseUrl, ...tabs, ...editedPosts];
 }
 
 const pingKey = (url: string) => `indexnow:${url}`;
