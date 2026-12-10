@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildProfileJsonLd, serializeJsonLd } from './jsonLd';
+import {
+  buildPostBreadcrumbJsonLd,
+  buildProfileJsonLd,
+  personId,
+  serializeJsonLd,
+} from './jsonLd';
 import type { ResumeDataSchemaType } from './resume';
 
 const resume = (overrides: Partial<ResumeDataSchemaType> = {}) =>
@@ -80,6 +85,7 @@ describe('buildProfileJsonLd', () => {
     url: 'https://example.com/ada',
     image: 'https://example.com/ada.png',
     dateCreated: new Date('2026-01-02T00:00:00Z'),
+    dateModified: '2026-03-04T05:06:07Z',
   });
   const person = ld.mainEntity as Record<string, any>;
 
@@ -87,6 +93,7 @@ describe('buildProfileJsonLd', () => {
     expect(ld['@type']).toBe('ProfilePage');
     expect(ld.description).toBe('Writes notes.');
     expect(ld.dateCreated).toBe('2026-01-02T00:00:00.000Z');
+    expect(ld.dateModified).toBe('2026-03-04T05:06:07.000Z');
     expect(person['@type']).toBe('Person');
     expect(person.homeLocation).toEqual({
       '@type': 'Place',
@@ -112,5 +119,53 @@ describe('buildProfileJsonLd', () => {
     ]);
     expect(person.sameAs).toEqual(['https://github.com/ada']);
     expect(person.email).toBeUndefined();
+  });
+});
+
+describe('person id and post breadcrumbs', () => {
+  it('names the person the same way on the profile and the post', () => {
+    const ld = buildProfileJsonLd({
+      resume: resume(),
+      url: 'https://example.com/ada',
+    });
+    expect((ld.mainEntity as Record<string, unknown>)['@id']).toBe(
+      personId('https://example.com/ada'),
+    );
+    expect(personId('https://example.com/ada')).toBe(
+      'https://example.com/ada#person',
+    );
+  });
+
+  it('leaves dateModified out when there is no valid date', () => {
+    const ld = buildProfileJsonLd({
+      resume: resume(),
+      url: 'https://example.com/ada',
+      dateModified: 'not a date',
+    });
+    expect(ld).not.toHaveProperty('dateModified');
+  });
+
+  it('lists the profile, then the post', () => {
+    const crumbs = buildPostBreadcrumbJsonLd({
+      authorName: 'Ada Lovelace',
+      authorUrl: 'https://example.com/ada',
+      postTitle: 'Notes',
+      postUrl: 'https://example.com/ada/notes',
+    });
+    expect(crumbs['@type']).toBe('BreadcrumbList');
+    expect(crumbs.itemListElement).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Ada Lovelace',
+        item: 'https://example.com/ada',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Notes',
+        item: 'https://example.com/ada/notes',
+      },
+    ]);
   });
 });

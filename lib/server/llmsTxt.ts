@@ -2,6 +2,11 @@ import sql from '@/lib/server/db';
 import { getUserData } from '@/app/[username]/utils';
 import { estimateReadMinutes, getAllPageAttachments } from '@/lib/resume';
 import { SITE_URL } from '@/lib/site';
+import { getCanonicalUrl } from '@/lib/utils';
+import {
+  getCachedCustomDomainByUserId,
+  getCachedUserIdByUsername,
+} from '@/lib/server/cachedFunctions';
 
 function stripHtml(html?: string): string {
   return html ? html.replace(/<[^>]*>?/gm, '').trim() : '';
@@ -56,6 +61,20 @@ ${profiles ? `\n## Profiles\n\n${profiles}` : ''}
 
 Support: fudail.zafar@gmail.com
 `;
+}
+
+// The address search engines treat as this person's own: their custom domain
+// if they have one, otherwise portfoliofy.site/{username}. Links in llms.txt
+// use it on every host, so the file reached through a subdomain still points
+// at the canonical pages.
+export async function getCanonicalBaseForUsername(
+  username: string,
+): Promise<string> {
+  const userId = await getCachedUserIdByUsername(username);
+  const customDomain = userId
+    ? await getCachedCustomDomainByUserId(userId)
+    : null;
+  return getCanonicalUrl(username, customDomain);
 }
 
 // Describes one person: their headline, bio and published writing. Only

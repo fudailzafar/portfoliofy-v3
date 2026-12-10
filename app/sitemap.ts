@@ -12,7 +12,10 @@ function pageEntries(
 ): MetadataRoute.Sitemap {
   return getAllPageAttachments(resumeData).map((page) => ({
     url: `${baseUrl}/${page.slug}`,
-    lastModified: page.createdAt ? new Date(page.createdAt) : new Date(),
+    lastModified:
+      page.updatedAt || page.createdAt
+        ? new Date((page.updatedAt || page.createdAt) as string)
+        : new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

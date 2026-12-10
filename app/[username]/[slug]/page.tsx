@@ -11,7 +11,27 @@ import {
   postRootClassName,
   resolvePage,
 } from './postView';
-import { serializeJsonLd } from '@/lib/jsonLd';
+import {
+  buildPostBreadcrumbJsonLd,
+  personId,
+  serializeJsonLd,
+} from '@/lib/jsonLd';
+
+// "Published" is the date shown on the post (the author can set it); "modified"
+// is the last real edit, never earlier than that date.
+function pageDates(page: { createdAt?: string; updatedAt?: string }) {
+  const created = page.createdAt ? new Date(page.createdAt) : null;
+  const edited = page.updatedAt ? new Date(page.updatedAt) : null;
+  const valid = (d: Date | null): d is Date => !!d && !isNaN(d.getTime());
+  const publishedTime = valid(created) ? created.toISOString() : undefined;
+  const latest = [created, edited]
+    .filter(valid)
+    .reduce<Date | null>((a, b) => (!a || b > a ? b : a), null);
+  return {
+    publishedTime,
+    modifiedTime: latest ? latest.toISOString() : undefined,
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -35,6 +55,7 @@ export async function generateMetadata({
 
   const customDomain = await getCachedCustomDomainByUserId(resolved.user_id);
   const canonicalUrl = getCanonicalUrl(username, customDomain, slug);
+  const authorUrl = getCanonicalUrl(username, customDomain);
   // Protected pages are never indexed; while locked they reveal nothing.
   const isProtected = !!resolved.page.passwordHash;
 
@@ -61,14 +82,23 @@ export async function generateMetadata({
     };
   }
 
+  const { publishedTime, modifiedTime } = pageDates(resolved.page);
+
   return {
     title: `${resolved.page.title}`,
     ...(isProtected && { robots: { index: false, follow: false } }),
     description: stripHtml(resolved.page.content).slice(0, 200),
     icons: customFavicon ? { icon: customFavicon } : undefined,
-    alternates: { canonical: canonicalUrl },
+    alternates: {
+      canonical: canonicalUrl,
+      // The plain-text summary of this person, for AI tools.
+      types: { 'text/plain': `${authorUrl}/llms.txt` },
+    },
     openGraph: {
-      type: 'website',
+      type: 'article',
+      ...(publishedTime && { publishedTime }),
+      ...(modifiedTime && { modifiedTime }),
+      authors: [authorUrl],
       title: `${resolved.page.title}`,
       description: stripHtml(resolved.page.content).slice(0, 200),
       images: [
@@ -120,18 +150,24 @@ export default async function PageDetail({
   const customDomain = await getCachedCustomDomainByUserId(user_id);
   const postCanonicalUrl = getCanonicalUrl(username, customDomain, slug);
   const authorCanonicalUrl = getCanonicalUrl(username, customDomain);
+  const { publishedTime: published, modifiedTime: modified } = pageDates(page);
+  const breadcrumbJsonLd = buildPostBreadcrumbJsonLd({
+    authorName: resumeData.header.name,
+    authorUrl: authorCanonicalUrl,
+    postTitle: page.title || slug,
+    postUrl: postCanonicalUrl,
+  });
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: page.title,
     description: stripHtml(page.content).slice(0, 200),
     image: page.url || `${SITE_URL}/${username}/${slug}/og`,
-    ...(page.createdAt && {
-      datePublished: page.createdAt,
-      dateModified: page.createdAt,
-    }),
+    ...(published && { datePublished: published }),
+    ...(modified && { dateModified: modified }),
     author: {
       '@type': 'Person',
+      '@id': personId(authorCanonicalUrl),
       name: resumeData.header.name,
       url: authorCanonicalUrl,
     },
@@ -144,6 +180,10 @@ export default async function PageDetail({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <PostBody {...view} />
     </div>

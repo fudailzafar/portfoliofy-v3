@@ -4,6 +4,7 @@ import { ResumeDataSchema, migrateEmbeddedPages } from '@/lib/resume';
 import { z } from 'zod';
 import { RESERVED_USERNAMES } from '../routes';
 import { sanitizeResumeData } from './sanitize';
+import { stampPageUpdates } from './pageDates';
 import { hashPagePassword, withStoredPagePasswords } from './pagePasswords';
 import {
   normalizeUsername,
@@ -39,10 +40,13 @@ export class ResumeConflictError extends Error {
 export type ResumeData = z.infer<typeof ResumeDataSchema>;
 export type Resume = z.infer<typeof ResumeSchema>;
 
-export async function getResume(userId: string): Promise<Resume | undefined> {
+export async function getResume(
+  userId: string,
+): Promise<(Resume & { updatedAt?: Date | string }) | undefined> {
   try {
     const [row] = await sql`
-      SELECT status, resume_data as "resumeData", version
+      SELECT status, resume_data as "resumeData", version,
+        updated_at as "updatedAt"
       FROM resumes
       WHERE user_id = ${userId}
     `;
@@ -66,10 +70,11 @@ export async function getResume(userId: string): Promise<Resume | undefined> {
       return {
         ...parsed.data,
         resumeData: migrateEmbeddedPages(parsed.data.resumeData),
+        updatedAt: row.updatedAt,
       };
     }
     console.error('Resume row failed schema validation on read:', parsed.error);
-    return row as Resume;
+    return row as Resume & { updatedAt?: Date | string };
   } catch (error) {
     console.error('Error retrieving resume:', error);
     throw new Error('Failed to retrieve resume');
@@ -216,10 +221,16 @@ export async function storeResume(
     // might still send, so a save always persists the current shape.
     let migratedResumeData = migrateEmbeddedPages(validatedData.resumeData);
 
+    // The stored profile is read only when a save needs it: to keep page
+    // passwords, or to tell which pages were edited.
+    const stored =
+      keepStoredPagePasswords || migratedResumeData?.pages?.length
+        ? await getResume(userId)
+        : undefined;
+
     // Page passwords change only through setPagePassword; an ordinary save
     // keeps whatever is stored, whatever the client sent.
     if (keepStoredPagePasswords) {
-      const stored = await getResume(userId);
       migratedResumeData = withStoredPagePasswords(
         migratedResumeData,
         stored?.resumeData,
@@ -228,7 +239,12 @@ export async function storeResume(
 
     // Strip untrusted markup before it ever reaches the database, so every
     // render path (public profile, print view, editor preview) is safe.
-    const safeResumeData = sanitizeResumeData(migratedResumeData);
+    // Page edit dates are stamped after, so the comparison with what is stored
+    // sees the same sanitized text.
+    const safeResumeData = stampPageUpdates(
+      sanitizeResumeData(migratedResumeData),
+      stored?.resumeData,
+    );
 
     const resumeDataJson = safeResumeData
       ? JSON.stringify(safeResumeData)

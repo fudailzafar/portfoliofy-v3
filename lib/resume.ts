@@ -60,6 +60,12 @@ export const AttachmentSchema = z.object({
     .describe(
       'ISO timestamp for the page, shown as its date and used for sorting — defaults to creation time but is user-editable',
     ),
+  // Server-owned: stamped by storeResume when a page's title or content
+  // changes (see lib/server/pageDates.ts). Whatever a client sends is ignored.
+  updatedAt: z
+    .string()
+    .optional()
+    .describe('ISO timestamp of the page last edit, set by the server'),
   hidden: z
     .boolean()
     .optional()

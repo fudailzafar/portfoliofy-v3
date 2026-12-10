@@ -62,7 +62,9 @@ export const getCachedResume = cache(async (userId: string) => {
     async () => {
       return await getResume(userId);
     },
-    ['resume-v2', userId],
+    // Bumped when the cached shape gained updatedAt, so entries saved before
+    // that are not read. The tags stay, so saves still refresh it.
+    ['resume-v3', userId],
     {
       tags: ['resumes-v2', `resume-v2-${userId}`],
       revalidate: 86400, // 1 day

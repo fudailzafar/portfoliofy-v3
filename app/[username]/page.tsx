@@ -70,7 +70,11 @@ export async function generateMetadata({
     title: `${resume.resumeData.header.name}`,
     description: plainSummary,
     icons: customFavicon ? { icon: customFavicon } : undefined,
-    alternates: { canonical: canonicalUrl },
+    alternates: {
+      canonical: canonicalUrl,
+      // The plain-text summary of this person, for AI tools.
+      types: { 'text/plain': `${canonicalUrl}/llms.txt` },
+    },
     openGraph: {
       type: 'website',
       title: `${resume.resumeData.header.name}`,
@@ -123,6 +127,7 @@ export default async function ProfilePage({
     url: canonicalUrl,
     image: profilePicture || undefined,
     dateCreated: userProfile?.createdAt,
+    dateModified: resume.updatedAt,
   });
 
   const headersList = await import('next/headers').then((m) => m.headers());
