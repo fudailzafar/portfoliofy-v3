@@ -6,6 +6,7 @@ import {
   SkillsTab,
   ProjectsTab,
   SideProjectsTab,
+  ShowcaseTab,
   WorkExperienceTab,
   EducationTab,
   VolunteeringTab,
@@ -117,6 +118,13 @@ export function ProfileContent({
             key={saveTrigger}
             years={years}
             setProjectToDelete={setProjectToDelete('project')}
+          />
+        )}
+        {activeTab === 'showcase' && (
+          <ShowcaseTab
+            key={saveTrigger}
+            years={years}
+            setProjectToDelete={setProjectToDelete('showcase')}
           />
         )}
         {activeTab === 'side_projects' && (

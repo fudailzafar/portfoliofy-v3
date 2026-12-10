@@ -17,11 +17,14 @@ import { cn } from '@/lib/utils';
 interface SectionAttachmentsProps {
   attachments: AttachmentSchemaType[];
   onChange: (attachments: AttachmentSchemaType[]) => void;
+  // Hides "Add a page" for sections that only hold images and videos.
+  mediaOnly?: boolean;
 }
 
 export function SectionAttachments({
   attachments,
   onChange,
+  mediaOnly = false,
 }: SectionAttachmentsProps) {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isAttachPagesOpen, setIsAttachPagesOpen] = useState(false);
@@ -105,15 +108,17 @@ export function SectionAttachments({
     <div className="w-full min-w-0 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-content-secondary">
-          Attachments
+          {mediaOnly ? 'Media' : 'Attachments'}
         </span>
         <div className="flex items-center gap-2">
-          <button
-            className="flex h-5 items-center justify-center rounded-full p-4 text-xs font-medium dark:border-none dark:bg-border-subtle"
-            onClick={() => setIsAttachPagesOpen(true)}
-          >
-            Add a page
-          </button>
+          {!mediaOnly && (
+            <button
+              className="flex h-5 items-center justify-center rounded-full p-4 text-xs font-medium dark:border-none dark:bg-border-subtle"
+              onClick={() => setIsAttachPagesOpen(true)}
+            >
+              Add a page
+            </button>
+          )}
           <button
             className="flex h-5 items-center justify-center rounded-full p-4 text-xs font-medium dark:border-none dark:bg-border-subtle"
             onClick={() => setIsUploadOpen(true)}
@@ -248,7 +253,9 @@ export function SectionAttachments({
 
       {attachments.length === 0 && (
         <div className="bg-surface-2/30 flex items-center justify-center rounded-lg border border-dashed border-border-strong p-6">
-          <p className="text-sm text-content-muted">No attachments yet</p>
+          <p className="text-sm text-content-muted">
+            {mediaOnly ? 'No media yet' : 'No attachments yet'}
+          </p>
         </div>
       )}
 

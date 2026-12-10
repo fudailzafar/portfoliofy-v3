@@ -7,6 +7,7 @@ export { PersonalDomainTab } from './PersonalDomainTab';
 export { ProjectsTab } from './ProjectsTab';
 export { SettingsTab } from './SettingsTab';
 export { SideProjectsTab } from './SideProjectsTab';
+export { ShowcaseTab } from './ShowcaseTab';
 export { SkillsTab } from './SkillsTab';
 export { SpeakingTab } from './SpeakingTab';
 export { VolunteeringTab } from './VolunteeringTab';

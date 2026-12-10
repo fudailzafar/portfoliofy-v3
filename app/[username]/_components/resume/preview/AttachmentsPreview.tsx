@@ -26,8 +26,11 @@ function themeClassesAbove(el: HTMLElement | null): string {
 
 export function AttachmentsPreview({
   attachments,
+  large = false,
 }: {
   attachments?: AttachmentSchemaType[];
+  // Showcase strips: the 320px-tall strip posts use, not 90px thumbnails.
+  large?: boolean;
 }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -90,7 +93,7 @@ export function AttachmentsPreview({
             key={attachment.id}
             type="button"
             aria-label={`Open ${attachment.type === 'video' ? 'video' : 'image'}`}
-            className="group relative h-[90px] shrink-0 cursor-pointer snap-center overflow-hidden rounded-lg border"
+            className={`group relative shrink-0 cursor-pointer snap-center overflow-hidden rounded-lg border ${large ? 'h-[320px]' : 'h-[90px]'}`}
             onClick={() => handleOpenLightbox(attachment)}
           >
             {attachment.type === 'video' ? (
