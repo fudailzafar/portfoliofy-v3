@@ -120,6 +120,45 @@ describe('buildProfileJsonLd', () => {
     expect(person.sameAs).toEqual(['https://github.com/ada']);
     expect(person.email).toBeUndefined();
   });
+
+  it("lists visible projects as the person's work", () => {
+    const withProjects = buildProfileJsonLd({
+      resume: resume({
+        projects: [
+          {
+            title: 'Engine',
+            year: '2025',
+            link: 'https://engine.example',
+            description: '<p>A <b>machine</b></p>',
+            hidden: false,
+            attachments: [
+              { id: 'a', type: 'image', url: 'https://cdn/engine.png' },
+            ],
+          },
+          { title: 'Hidden', year: '2024', hidden: true },
+          { title: 'Still going', year: 'Ongoing', hidden: false },
+        ] as any,
+      }),
+      url: 'https://example.com/ada',
+    });
+    expect(withProjects.hasPart).toEqual([
+      {
+        '@type': 'CreativeWork',
+        name: 'Engine',
+        creator: { '@id': 'https://example.com/ada#person' },
+        dateCreated: '2025',
+        description: 'A machine',
+        url: 'https://engine.example',
+        image: 'https://cdn/engine.png',
+      },
+      {
+        '@type': 'CreativeWork',
+        name: 'Still going',
+        creator: { '@id': 'https://example.com/ada#person' },
+      },
+    ]);
+    expect(ld.hasPart).toBeUndefined();
+  });
 });
 
 describe('person id and post breadcrumbs', () => {

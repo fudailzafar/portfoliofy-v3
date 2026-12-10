@@ -2,6 +2,7 @@
 
 import { useResumeStore } from '@/store/useResumeStore';
 import { FullResume } from './FullResume';
+import type { ProfileTab } from '@/lib/seo';
 import { ResumeData } from '@/lib/server/dbActions';
 import { UserProfile } from '@/lib/server/cachedFunctions';
 
@@ -12,6 +13,7 @@ export function LiveResumeWrapper({
   userProfile,
   applyTheme = false,
   username,
+  initialTab,
 }: {
   initialResume?: ResumeData | null;
   profilePicture?: string;
@@ -19,6 +21,7 @@ export function LiveResumeWrapper({
   userProfile?: UserProfile;
   applyTheme?: boolean;
   username: string;
+  initialTab?: ProfileTab;
 }) {
   const storeResume = useResumeStore((state) => state.resume);
 
@@ -53,6 +56,7 @@ export function LiveResumeWrapper({
         userProfile={userProfile}
         username={username}
         isPersonalDomainView={applyTheme}
+        initialTab={initialTab}
       />
     </div>
   );

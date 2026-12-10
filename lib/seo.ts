@@ -1,0 +1,79 @@
+import type { ResumeDataSchemaType } from './resume';
+
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&nbsp;': ' ',
+};
+
+// Plain text from the editor's HTML. Entities are decoded because Next
+// escapes the description again; "R&amp;D" would otherwise show in results.
+const stripHtml = (html?: string) =>
+  html
+    ? html
+        .replace(/<[^>]*>?/gm, ' ')
+        .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (e) => ENTITIES[e])
+    : '';
+
+// Search results cut descriptions at about 155 characters, so a longer one is
+// shortened at a word boundary instead of mid-word.
+const DESCRIPTION_MAX = 155;
+
+/** Plain text from HTML, collapsed to one line and kept under 155 characters. */
+export function metaDescription(html?: string, fallback?: string): string {
+  const text = stripHtml(html).replace(/\s+/g, ' ').trim() || fallback || '';
+  if (text.length <= DESCRIPTION_MAX) return text;
+  const cut = text.slice(0, DESCRIPTION_MAX - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/, '')}…`;
+}
+
+/** The name, then the line under it on the profile: "Role in Place". */
+export function profileTitle(header: ResumeDataSchemaType['header']): string {
+  const subtitle = [
+    header.shortAbout,
+    header.location
+      ? header.shortAbout
+        ? `in ${header.location}`
+        : header.location
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return subtitle ? `${header.name} · ${subtitle}` : header.name;
+}
+
+export type ProfileTab = 'about' | 'writing';
+
+// ?tab=writing opens the Writing tab, so each tab has its own address.
+export const parseProfileTab = (tab?: string | string[]): ProfileTab =>
+  tab === 'writing' ? 'writing' : 'about';
+
+/** The tabs a profile shows: About, then Writing when it has posts. */
+export function visibleTabs(
+  resumeData: Pick<ResumeDataSchemaType, 'preferences' | 'pages'>,
+): ProfileTab[] {
+  const tabs: ProfileTab[] = ['about'];
+  if (
+    resumeData.preferences?.writingEnabled !== false &&
+    (resumeData.pages || []).some((p) => !p.hidden && !p.isBlurred)
+  ) {
+    tabs.push('writing');
+  }
+  return tabs;
+}
+
+/**
+ * The tab named in the address, if the profile shows it. A tab the owner
+ * turned off renders as About, so its content never reaches the page.
+ */
+export const shownTab = (
+  tab: string | string[] | undefined,
+  resumeData: Parameters<typeof visibleTabs>[0],
+): ProfileTab => {
+  const requested = parseProfileTab(tab);
+  return visibleTabs(resumeData).includes(requested) ? requested : 'about';
+};

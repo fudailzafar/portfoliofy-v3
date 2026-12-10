@@ -107,7 +107,7 @@ export function AttachmentsPreview({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={attachment.url}
-                alt=""
+                alt={attachment.alt || ''}
                 loading="lazy"
                 className="h-full w-auto object-cover"
               />

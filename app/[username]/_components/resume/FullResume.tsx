@@ -30,6 +30,7 @@ import { EmptyProfileState } from './preview/EmptyProfileState';
 import { PublicEmptyProfileState } from './preview/PublicEmptyProfileState';
 import { PublicWritingList } from './preview/PublicWritingList';
 import { normalizeSectionOrder } from '@/lib/resume';
+import { visibleTabs, type ProfileTab } from '@/lib/seo';
 import { ResumePagesProvider } from '@/lib/ResumePagesContext';
 
 // Snappy spring for the sliding tab underline.
@@ -59,6 +60,7 @@ export const FullResume = ({
   username,
   hideSocialFeatures = false,
   isPersonalDomainView = false,
+  initialTab = 'about',
 }: {
   resume: ResumeData;
   profilePicture?: string;
@@ -67,14 +69,19 @@ export const FullResume = ({
   username: string;
   hideSocialFeatures?: boolean;
   isPersonalDomainView?: boolean;
+  initialTab?: ProfileTab;
 }) => {
-  const [activeTab, setActiveTab] = useState<'about' | 'writing'>('about');
+  const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
   const order = normalizeSectionOrder(resume.sectionOrder);
 
   const tabBarRef = useRef<HTMLDivElement>(null);
   const pendingScrollAnchorRef = useRef<number | null>(null);
 
-  const handleTabChange = (tab: 'about' | 'writing') => {
+  const handleTabChange = (tab: ProfileTab) => {
+    const url = new URL(window.location.href);
+    if (tab === 'about') url.searchParams.delete('tab');
+    else url.searchParams.set('tab', tab);
+    window.history.replaceState(null, '', url);
     if (tabBarRef.current) {
       pendingScrollAnchorRef.current =
         tabBarRef.current.getBoundingClientRect().top;
@@ -156,9 +163,7 @@ export const FullResume = ({
     }
   };
 
-  const isWritingEnabled =
-    resume.preferences?.writingEnabled !== false &&
-    (resume.pages || []).some((p) => !p.hidden && !p.isBlurred);
+  const isWritingEnabled = visibleTabs(resume).includes('writing');
 
   // Must match Summary.tsx's own emptiness check.
   const hasSummary = !(

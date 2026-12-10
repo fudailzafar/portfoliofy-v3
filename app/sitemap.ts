@@ -6,19 +6,43 @@ import type { ResumeDataSchemaType } from '@/lib/resume';
 import { getUserData } from './[username]/utils';
 import { SITE_URL, classifyHost } from '@/lib/site';
 
-function pageEntries(
+// A real date or none: a lastmod that always says "now" teaches crawlers to
+// ignore it, and Google recrawls edited profiles from this date.
+const toDate = (value?: string | Date | null) => {
+  const date = value ? new Date(value) : null;
+  return date && !isNaN(date.getTime()) ? date : undefined;
+};
+
+// The profile, its Writing tab when it has published posts, and each post.
+function profileEntries(
   baseUrl: string,
   resumeData: ResumeDataSchemaType,
+  updatedAt: string | Date | null | undefined,
+  priority: number,
 ): MetadataRoute.Sitemap {
-  return getAllPageAttachments(resumeData).map((page) => ({
-    url: `${baseUrl}/${page.slug}`,
-    lastModified:
-      page.updatedAt || page.createdAt
-        ? new Date((page.updatedAt || page.createdAt) as string)
-        : new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
+  const pages = getAllPageAttachments(resumeData);
+  const lastModified = toDate(updatedAt);
+  const writingEnabled = resumeData.preferences?.writingEnabled !== false;
+
+  return [
+    { url: baseUrl, lastModified, changeFrequency: 'weekly', priority },
+    ...(writingEnabled && pages.length > 0
+      ? [
+          {
+            url: `${baseUrl}?tab=writing`,
+            lastModified,
+            changeFrequency: 'weekly' as const,
+            priority: priority - 0.1,
+          },
+        ]
+      : []),
+    ...pages.map((page) => ({
+      url: `${baseUrl}/${page.slug}`,
+      lastModified: toDate(page.updatedAt || page.createdAt),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+  ];
 }
 
 // portfoliofy.site itself: marketing pages, every live user's profile at
@@ -59,30 +83,30 @@ async function getMainDomainSitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const rows = await sql`
-      SELECT u.username, r.resume_data as "resumeData"
+      SELECT u.username, r.resume_data as "resumeData",
+        r.updated_at as "updatedAt"
       FROM users u
       JOIN resumes r ON u.id = r.user_id
       WHERE r.status = 'live'
     `;
 
-    const profileEntries: MetadataRoute.Sitemap = [];
+    const entries: MetadataRoute.Sitemap = [];
     for (const row of rows ?? []) {
-      const baseUrl = `${SITE_URL}/${row.username}`;
-      profileEntries.push({
-        url: baseUrl,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.8,
-      });
-
       const resumeData =
         typeof row.resumeData === 'string'
           ? JSON.parse(row.resumeData)
           : row.resumeData;
-      profileEntries.push(...pageEntries(baseUrl, resumeData));
+      entries.push(
+        ...profileEntries(
+          `${SITE_URL}/${row.username}`,
+          resumeData,
+          row.updatedAt,
+          0.8,
+        ),
+      );
     }
 
-    return [...staticEntries, ...profileEntries];
+    return [...staticEntries, ...entries];
   } catch (error) {
     console.error('Failed to generate dynamic sitemap entries:', error);
     return staticEntries;
@@ -98,15 +122,7 @@ async function getSingleUserSitemap(
     const { resume } = await getUserData(identifier);
     if (!resume?.resumeData) return [];
 
-    return [
-      {
-        url: baseUrl,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 1,
-      },
-      ...pageEntries(baseUrl, resume.resumeData),
-    ];
+    return profileEntries(baseUrl, resume.resumeData, resume.updatedAt, 1);
   } catch (error) {
     console.error('Failed to generate single-user sitemap entries:', error);
     return [];
