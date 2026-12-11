@@ -2,6 +2,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/delete-account' },
   title: 'Delete your account',
   description: 'How to delete your Portfoliofy account and data.',
 };

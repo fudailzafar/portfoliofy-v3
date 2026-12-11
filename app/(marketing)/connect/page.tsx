@@ -5,6 +5,7 @@ import { SITE_URL } from '@/lib/site';
 import { CopyBlock } from './CopyBlock';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/connect' },
   title: 'Connect an AI app',
   description: 'Update your Portfoliofy profile by chatting with an AI app.',
 };

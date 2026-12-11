@@ -1,12 +1,17 @@
 import { HomeHero } from '@/components/layout/HomeHero';
 import { Footer } from '@/components/layout/Footer';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { auth } from '@/auth';
 import { getUsernameById } from '@/lib/server/dbActions';
 import { ClaimDialog } from '@/components/auth/ClaimDialog';
 import { SITE_HOST, SITE_URL } from '@/lib/site';
 import type { CSSProperties, ReactNode } from 'react';
 import { serializeJsonLd } from '@/lib/jsonLd';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',

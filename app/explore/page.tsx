@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ExplorePage } from './ExplorePage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/explore' },
   title: 'Explore',
   description: 'Find and explore profiles on Portfoliofy',
   openGraph: {

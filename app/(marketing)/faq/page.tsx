@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/faq' },
   title: 'FAQs',
 };
 

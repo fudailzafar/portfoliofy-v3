@@ -39,9 +39,6 @@ export const metadata: Metadata = {
   title: 'Portfoliofy - Customizable professional profiles',
   description:
     'Portfoliofy is a drag-and-drop portfolio builder that helps professionals put together a polished, customizable profile in minutes.',
-  alternates: {
-    canonical: '/',
-  },
   icons: {
     other: [
       {
