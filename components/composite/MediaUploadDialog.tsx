@@ -290,7 +290,7 @@ export function MediaUploadDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[600px] flex-col overflow-hidden border-border-strong bg-surface-1 p-0 text-content-primary sm:max-w-2xl [&>button]:hidden">
+      <DialogContent className="flex h-[600px] max-h-[calc(100dvh-32px)] flex-col overflow-hidden border-border-strong bg-surface-1 p-0 text-content-primary sm:max-w-2xl [&>button]:hidden">
         <DialogTitle className="sr-only">Upload Media</DialogTitle>
         <DialogDescription className="sr-only">
           Upload media attachments

@@ -54,7 +54,7 @@ export function AttachPagesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[600px] flex-col overflow-hidden border-border-strong bg-surface-1 p-0 text-content-primary sm:max-w-lg [&>button]:hidden">
+      <DialogContent className="flex h-[600px] max-h-[calc(100dvh-32px)] flex-col overflow-hidden border-border-strong bg-surface-1 p-0 text-content-primary sm:max-w-lg [&>button]:hidden">
         <div className="flex flex-1 flex-col overflow-hidden p-6 pb-0">
           <DialogTitle>Select pages</DialogTitle>
           <DialogDescription className="mt-3">
