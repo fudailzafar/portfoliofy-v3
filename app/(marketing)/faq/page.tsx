@@ -2,10 +2,12 @@ import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Metadata } from 'next';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/faq',
   title: 'FAQs',
-};
+});
 
 // Plain-text copy of the questions below, for search engines and agents.
 // Keep it in step with the page.

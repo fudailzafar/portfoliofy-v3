@@ -1,10 +1,12 @@
 import { Footer } from '@/components/layout/Footer';
 import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/delete-account',
   title: 'Delete your account',
   description: 'How to delete your Portfoliofy account and data.',
-};
+});
 
 export default function DeleteAccountPage() {
   return (

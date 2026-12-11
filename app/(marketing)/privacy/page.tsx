@@ -1,9 +1,11 @@
 import { Footer } from '@/components/layout/Footer';
 import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/privacy',
   title: 'Privacy Policy',
-};
+});
 
 export default function PrivacyPage() {
   return (
