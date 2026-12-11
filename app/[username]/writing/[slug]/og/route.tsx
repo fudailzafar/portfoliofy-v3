@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
-import { getUserData } from '../../utils';
+import { getUserData } from '../../../utils';
 import { findPageBySlug, estimateReadMinutes } from '@/lib/resume';
 import { getOptimizedImageUrl, isOwnS3ImageUrl } from '@/lib/utils';
 import { getOgFonts } from '@/lib/server/ogFonts';
@@ -11,7 +11,7 @@ export async function GET(
 ) {
   try {
     // Use params, not request.nextUrl.pathname: on a subdomain the pathname is
-    // the un-rewritten path (/slug/og), not /{username}/slug/og.
+    // the un-rewritten path (/writing/slug/og), not /{username}/writing/slug/og.
     const { username, slug } = await params;
 
     const ogFonts = await getOgFonts();

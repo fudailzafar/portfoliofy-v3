@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { postPath } from '@/lib/seo';
 import { auth } from '@/auth';
 import {
   getPageViewSeries,
@@ -48,7 +49,7 @@ export async function GET(req: Request) {
         { slug: null, label: base },
         ...getAllPageAttachments(resume?.resumeData).map((page) => ({
           slug: page.slug as string,
-          label: `${base}/${page.slug}`,
+          label: `${base}${postPath(page.slug as string)}`,
         })),
       ],
       viewsBySlug,

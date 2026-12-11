@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { SITE_URL } from '@/lib/site';
+import { postPath } from '@/lib/seo';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -48,7 +49,7 @@ export function getCanonicalUrl(
   const base = customDomain
     ? `https://${customDomain}`
     : `${SITE_URL}/${username}`;
-  return slug ? `${base}/${slug}` : base;
+  return slug ? `${base}${postPath(slug)}` : base;
 }
 
 export function readImageDimensions(

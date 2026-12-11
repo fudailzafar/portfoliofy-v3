@@ -6,7 +6,7 @@ import {
 import { getRedis } from './rateLimit';
 import { getAllPageAttachments, type ResumeDataSchemaType } from '@/lib/resume';
 import { getCanonicalUrl } from '@/lib/utils';
-import { visibleTabs } from '@/lib/seo';
+import { postPath, tabPath, visibleTabs } from '@/lib/seo';
 
 // IndexNow tells Bing, Copilot, ChatGPT search, Yandex and others that a URL
 // changed. Google doesn't take pings; it rereads the sitemap's lastmod.
@@ -25,10 +25,10 @@ export function changedUrls(
 ): string[] {
   const editedPosts = getAllPageAttachments(resumeData)
     .filter((p) => p.updatedAt && new Date(p.updatedAt) >= since)
-    .map((p) => `${baseUrl}/${p.slug}`);
+    .map((p) => `${baseUrl}${postPath(p.slug as string)}`);
   const tabs = visibleTabs(resumeData)
     .filter((tab) => tab !== 'about')
-    .map((tab) => `${baseUrl}?tab=${tab}`);
+    .map((tab) => `${baseUrl}${tabPath(tab)}`);
   return [baseUrl, ...tabs, ...editedPosts];
 }
 

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   metaDescription,
-  parseProfileTab,
+  isTabShown,
+  parseLegacyTab,
+  postPath,
   profileTitle,
-  shownTab,
+  tabPath,
   visibleTabs,
 } from './seo';
 
@@ -53,35 +55,45 @@ describe('profileTitle', () => {
   });
 });
 
-describe('shownTab', () => {
+describe('isTabShown', () => {
   const withPosts = {
     pages: [{ id: 'p', type: 'page', hidden: false, isBlurred: false }],
   } as any;
 
-  it('opens Writing from the address when the profile has posts', () => {
-    expect(shownTab('writing', withPosts)).toBe('writing');
+  it('has a Writing page when the profile has posts', () => {
+    expect(isTabShown('writing', withPosts)).toBe(true);
   });
 
-  it('falls back to About for a tab that is off or unknown', () => {
+  it('has no page for a tab that is off or empty', () => {
     expect(
-      shownTab('writing', {
+      isTabShown('writing', {
         ...withPosts,
         preferences: { writingEnabled: false },
       }),
-    ).toBe('about');
-    expect(shownTab('writing', { pages: [] } as any)).toBe('about');
-    expect(shownTab('admin', withPosts)).toBe('about');
+    ).toBe(false);
+    expect(isTabShown('writing', { pages: [] } as any)).toBe(false);
+    expect(isTabShown('gallery', withPosts)).toBe(false);
+    expect(isTabShown('about', withPosts)).toBe(true);
+  });
+});
+
+describe('profile tab addresses', () => {
+  it('gives each tab and post a path under the profile', () => {
+    expect(tabPath('about')).toBe('');
+    expect(tabPath('writing')).toBe('/writing');
+    expect(tabPath('gallery')).toBe('/gallery');
+    expect(postPath('hello-world')).toBe('/writing/hello-world');
+  });
+
+  it('reads only the retired ?tab= values, so they can be redirected', () => {
+    expect(parseLegacyTab('gallery')).toBe('gallery');
+    expect(parseLegacyTab('writing')).toBe('writing');
+    expect(parseLegacyTab('admin')).toBeUndefined();
+    expect(parseLegacyTab(undefined)).toBeUndefined();
   });
 });
 
 describe('profile tabs', () => {
-  it('reads only known tabs from the address', () => {
-    expect(parseProfileTab('gallery')).toBe('gallery');
-    expect(parseProfileTab('writing')).toBe('writing');
-    expect(parseProfileTab('admin')).toBe('about');
-    expect(parseProfileTab(undefined)).toBe('about');
-  });
-
   it('shows Writing and Gallery only when they have something to show', () => {
     const page = { id: 'p', type: 'page', hidden: false, isBlurred: false };
     const photo = { id: 'g', type: 'image', hidden: false };

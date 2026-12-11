@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { auth } from '@/auth';
-import { getUserData } from '../utils';
+import { getUserData } from '../../utils';
 import {
   AttachmentSchemaType,
   ResumeDataSchemaType,
@@ -9,6 +9,7 @@ import {
 } from '@/lib/resume';
 import { getOptimizedImageUrl } from '@/lib/utils';
 import { classifyHost } from '@/lib/site';
+import { postPath } from '@/lib/seo';
 import type { PostBodyProps } from './PostBody';
 
 // Shared by the post page and the unlock action, so an unlocked page renders
@@ -62,9 +63,7 @@ export async function getPostViewProps(
     classifyHost((await headers()).get('host')).kind === 'subdomain';
   const isPersonalDomainView = username.includes('.') || isSubdomainView;
   const hrefFor = (p: AttachmentSchemaType) =>
-    isPersonalDomainView
-      ? `/${p.slug || p.id}`
-      : `/${username}/${p.slug || p.id}`;
+    `${isPersonalDomainView ? '' : `/${username}`}${postPath(p.slug || p.id)}`;
 
   const publishedPages = (resumeData.pages || [])
     .filter((p) => !p.hidden && !p.isBlurred)
