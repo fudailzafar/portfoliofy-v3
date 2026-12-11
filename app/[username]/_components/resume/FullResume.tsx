@@ -33,6 +33,7 @@ import { PublicEmptyProfileState } from './preview/PublicEmptyProfileState';
 import { PublicWritingList } from './preview/PublicWritingList';
 import { PublicGallery } from './preview/PublicGallery';
 import { normalizeSectionOrder } from '@/lib/resume';
+import { tap } from '@/lib/haptics';
 import { tabPath, visibleTabs, type ProfileTab } from '@/lib/seo';
 import { ResumePagesProvider } from '@/lib/ResumePagesContext';
 
@@ -93,6 +94,7 @@ export const FullResume = ({
 
   const handleTabChange = (tab: ProfileTab) => {
     if (tab === activeTab) return;
+    tap();
     const url = new URL(window.location.href);
     url.pathname = `${profileBase}${tabPath(tab)}` || '/';
     url.search = '';
