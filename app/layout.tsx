@@ -12,6 +12,7 @@ import { SessionProviderWrapper } from '@/components/providers/SessionProviderWr
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { ThemeColorSync } from '@/components/providers/ThemeColorSync';
 import { SITE_URL, classifyHost } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/pageMetadata';
 
 // 600 is only for emphasis inside the landing-page search tile
 const fontSans = Inter({
@@ -36,12 +37,8 @@ const fontMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Portfoliofy - Customizable professional profiles',
-  description:
-    'Portfoliofy is a drag-and-drop portfolio builder that helps professionals put together a polished, customizable profile in minutes.',
-  alternates: {
-    canonical: '/',
-  },
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   icons: {
     other: [
       {
@@ -52,10 +49,8 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'Portfoliofy - Customizable professional profiles',
-    description:
-      'Portfoliofy is a drag-and-drop portfolio builder that helps professionals put together a polished, customizable profile in minutes.',
-    url: '/',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     siteName: 'Portfoliofy',
     images: [
       {

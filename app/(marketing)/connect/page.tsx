@@ -1,13 +1,15 @@
 import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { SITE_URL } from '@/lib/site';
 import { CopyBlock } from './CopyBlock';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/connect',
   title: 'Connect an AI app',
   description: 'Update your Portfoliofy profile by chatting with an AI app.',
-};
+});
 
 const MCP_URL = `${SITE_URL}/api/mcp`;
 const LINK_CLASS =

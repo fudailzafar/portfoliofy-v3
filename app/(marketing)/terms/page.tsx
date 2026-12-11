@@ -1,9 +1,11 @@
 import { Footer } from '@/components/layout/Footer';
 import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/terms',
   title: 'Terms of Service',
-};
+});
 
 export default function TermsPage() {
   return (

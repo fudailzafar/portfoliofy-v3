@@ -7,6 +7,13 @@ import { ClaimDialog } from '@/components/auth/ClaimDialog';
 import { SITE_HOST, SITE_URL } from '@/lib/site';
 import type { CSSProperties, ReactNode } from 'react';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from '@/lib/pageMetadata';
+
+export const metadata = pageMetadata({
+  path: '/',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+});
 
 const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
