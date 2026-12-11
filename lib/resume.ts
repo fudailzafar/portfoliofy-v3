@@ -204,9 +204,6 @@ export function isRedactedPage(page: AttachmentSchemaType): boolean {
   return !!page.passwordProtected && page.content === undefined;
 }
 
-// Static routes under /[username]/ that would shadow a page with that slug.
-export const RESERVED_PAGE_SLUGS = ['og'];
-
 // A page can be attached to several items, so these read resume.pages directly.
 export function findPageBySlug(
   resumeData: ResumeDataSchemaType | null | undefined,
@@ -278,16 +275,9 @@ export function slugify(text: string): string {
 // Appends -2, -3, … until the slug is free; never errors.
 export function dedupeSlug(base: string, used: Set<string>): string {
   const safeBase = base || 'untitled';
-  if (!used.has(safeBase) && !RESERVED_PAGE_SLUGS.includes(safeBase)) {
-    return safeBase;
-  }
+  if (!used.has(safeBase)) return safeBase;
   let n = 2;
-  while (
-    used.has(`${safeBase}-${n}`) ||
-    RESERVED_PAGE_SLUGS.includes(`${safeBase}-${n}`)
-  ) {
-    n += 1;
-  }
+  while (used.has(`${safeBase}-${n}`)) n += 1;
   return `${safeBase}-${n}`;
 }
 

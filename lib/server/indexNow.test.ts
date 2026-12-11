@@ -48,8 +48,8 @@ describe('changedUrls', () => {
     } as any;
     expect(changedUrls(base, resumeData, since)).toEqual([
       base,
-      `${base}?tab=writing`,
-      `${base}/new-post`,
+      `${base}/writing`,
+      `${base}/writing/new-post`,
     ]);
   });
 });

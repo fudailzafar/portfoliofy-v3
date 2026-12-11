@@ -437,10 +437,6 @@ describe('slugify / dedupeSlug', () => {
     expect(dedupeSlug('hello-world', used)).toBe('hello-world-3');
   });
 
-  it('treats a reserved slug as a collision', () => {
-    expect(dedupeSlug('og', new Set())).toBe('og-2');
-  });
-
   it('falls back to "untitled" for an empty base', () => {
     expect(dedupeSlug('', new Set())).toBe('untitled');
   });

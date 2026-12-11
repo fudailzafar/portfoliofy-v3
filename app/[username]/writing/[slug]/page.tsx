@@ -19,7 +19,7 @@ import {
   personId,
   serializeJsonLd,
 } from '@/lib/jsonLd';
-import { metaDescription } from '@/lib/seo';
+import { metaDescription, postPath } from '@/lib/seo';
 
 // "Published" is the date shown on the post (the author can set it); "modified"
 // is the last real edit, never earlier than that date.
@@ -104,7 +104,7 @@ export async function generateMetadata({
       description: metaDescription(resolved.page.content),
       images: [
         {
-          url: `${SITE_URL}/${username}/${slug}/og`,
+          url: `${SITE_URL}/${username}${postPath(slug)}/og`,
           width: 1200,
           height: 630,
           alt: `${resolved.page.title}`,
@@ -169,7 +169,7 @@ export default async function PageDetail({
     '@type': 'BlogPosting',
     headline: page.title,
     description: stripHtml(page.content).slice(0, 200),
-    image: page.url || `${SITE_URL}/${username}/${slug}/og`,
+    image: page.url || `${SITE_URL}/${username}${postPath(slug)}/og`,
     ...(published && { datePublished: published }),
     ...(modified && { dateModified: modified }),
     author: {

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { postPath } from '@/lib/seo';
 import { ResumeData } from '@/lib/server/dbActions';
 import {
   AttachmentSchemaType,
@@ -75,9 +76,7 @@ export function PublicWritingList({
           <div className="flex flex-col gap-9">
             {yearPages.map((page) => {
               const { parsedDate } = page;
-              const href = isPersonalDomainView
-                ? `/${page.slug || page.id}`
-                : `/${username}/${page.slug || page.id}`;
+              const href = `${isPersonalDomainView ? '' : `/${username}`}${postPath(page.slug || page.id)}`;
               const underline =
                 'hover:underline hover:decoration-1 hover:underline-offset-[3px]';
               const dateLabel = parsedDate

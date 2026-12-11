@@ -7,6 +7,7 @@ import {
   useRef,
   useCallback,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ResumeData } from '@/lib/server/dbActions';
 import { UserProfile } from '@/lib/server/cachedFunctions';
@@ -32,7 +33,7 @@ import { PublicEmptyProfileState } from './preview/PublicEmptyProfileState';
 import { PublicWritingList } from './preview/PublicWritingList';
 import { PublicGallery } from './preview/PublicGallery';
 import { normalizeSectionOrder } from '@/lib/resume';
-import { visibleTabs, type ProfileTab } from '@/lib/seo';
+import { tabPath, visibleTabs, type ProfileTab } from '@/lib/seo';
 import { ResumePagesProvider } from '@/lib/ResumePagesContext';
 
 // Snappy spring for the sliding tab underline.
@@ -86,17 +87,39 @@ export const FullResume = ({
   const tabBarRef = useRef<HTMLDivElement>(null);
   const pendingScrollAnchorRef = useRef<number | null>(null);
 
+  // Each tab has its own address: /writing and /gallery under the profile.
+  // On a subdomain or custom domain the profile is the root of the host.
+  const profileBase = isPersonalDomainView ? '' : `/${username}`;
+
   const handleTabChange = (tab: ProfileTab) => {
+    if (tab === activeTab) return;
     const url = new URL(window.location.href);
-    if (tab === 'about') url.searchParams.delete('tab');
-    else url.searchParams.set('tab', tab);
-    window.history.replaceState(null, '', url);
+    url.pathname = `${profileBase}${tabPath(tab)}` || '/';
+    url.search = '';
+    // Pushed, so Back returns to the tab the visitor came from.
+    window.history.pushState(null, '', url);
     if (tabBarRef.current) {
       pendingScrollAnchorRef.current =
         tabBarRef.current.getBoundingClientRect().top;
     }
     setActiveTab(tab);
   };
+
+  // Back and Forward move between tabs without reloading the profile. An
+  // address that isn't one of the profile's own is left alone.
+  const pathname = usePathname();
+  useEffect(() => {
+    const current = pathname.replace(/\/$/, '') || '/';
+    const tabAt = (tab: ProfileTab) => {
+      const paths = [
+        `${profileBase}${tabPath(tab)}` || '/',
+        `/${username}${tabPath(tab)}`,
+      ];
+      return paths.includes(current);
+    };
+    const match = (['about', 'writing', 'gallery'] as const).find(tabAt);
+    if (match) setActiveTab(match);
+  }, [pathname, profileBase, username]);
 
   // Keeps the tab bar where it was on screen when the content height changes.
   // Runs on switch and again after the exit animation, so it keeps the ref.

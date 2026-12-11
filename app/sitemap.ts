@@ -5,7 +5,7 @@ import { getAllPageAttachments } from '@/lib/resume';
 import type { ResumeDataSchemaType } from '@/lib/resume';
 import { getUserData } from './[username]/utils';
 import { SITE_URL, classifyHost } from '@/lib/site';
-import { visibleTabs } from '@/lib/seo';
+import { postPath, tabPath, visibleTabs } from '@/lib/seo';
 
 // A real date or none: a lastmod that always says "now" teaches crawlers to
 // ignore it, and Google recrawls edited profiles from this date.
@@ -34,7 +34,7 @@ function profileEntries(
   return [
     { url: baseUrl, lastModified, changeFrequency: 'weekly', priority },
     ...tabs.map((tab) => ({
-      url: `${baseUrl}?tab=${tab}`,
+      url: `${baseUrl}${tabPath(tab)}`,
       lastModified,
       changeFrequency: 'weekly' as const,
       priority: priority - 0.1,
@@ -42,7 +42,7 @@ function profileEntries(
         galleryImages.length > 0 && { images: galleryImages }),
     })),
     ...pages.map((page) => ({
-      url: `${baseUrl}/${page.slug}`,
+      url: `${baseUrl}${postPath(page.slug as string)}`,
       lastModified: toDate(page.updatedAt || page.createdAt),
       changeFrequency: 'monthly' as const,
       priority: 0.7,

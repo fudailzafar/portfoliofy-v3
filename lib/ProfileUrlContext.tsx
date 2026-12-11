@@ -35,7 +35,7 @@ export function useProfileUrl(): (username: string) => string {
 }
 
 // On a personal domain, links within the same profile omit the username:
-// `/slug` already maps to `/{username}/slug` there.
+// `/writing/slug` already maps to `/{username}/writing/slug` there.
 export function usePersonalDomainView(): boolean {
   return useContext(ProfileUrlContext);
 }

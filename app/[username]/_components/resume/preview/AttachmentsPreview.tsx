@@ -1,5 +1,6 @@
 'use client';
 
+import { postPath } from '@/lib/seo';
 import { useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AttachmentSchemaType, resolveAttachedPages } from '@/lib/resume';
@@ -66,9 +67,7 @@ export function AttachmentsPreview({
   const handleOpenPage = (page: AttachmentSchemaType) => {
     if (!page.slug) return;
     const username = params?.username as string | undefined;
-    const href = isPersonalDomainView
-      ? `/${page.slug}`
-      : `/${username}/${page.slug}`;
+    const href = `${isPersonalDomainView ? '' : `/${username}`}${postPath(page.slug)}`;
     router.push(href);
   };
 

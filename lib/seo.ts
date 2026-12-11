@@ -48,9 +48,17 @@ export function profileTitle(header: ResumeDataSchemaType['header']): string {
 
 export type ProfileTab = 'about' | 'writing' | 'gallery';
 
-// ?tab=writing and ?tab=gallery open those tabs, so each has its own address.
-export const parseProfileTab = (tab?: string | string[]): ProfileTab =>
-  tab === 'writing' || tab === 'gallery' ? tab : 'about';
+// Each tab has its own address under the profile: /writing and /gallery.
+// Posts live under Writing, at /writing/<slug>.
+export const tabPath = (tab: ProfileTab): string =>
+  tab === 'about' ? '' : `/${tab}`;
+export const postPath = (slug: string): string => `/writing/${slug}`;
+
+// The retired ?tab=writing and ?tab=gallery addresses, redirected to the paths.
+export const parseLegacyTab = (
+  tab?: string | string[],
+): ProfileTab | undefined =>
+  tab === 'writing' || tab === 'gallery' ? tab : undefined;
 
 /** The tabs a profile shows: About, then Writing and Gallery when they have something. */
 export function visibleTabs(
@@ -72,14 +80,8 @@ export function visibleTabs(
   return tabs;
 }
 
-/**
- * The tab named in the address, if the profile shows it. A tab the owner
- * turned off renders as About, so its content never reaches the page.
- */
-export const shownTab = (
-  tab: string | string[] | undefined,
+/** Whether the profile shows this tab. A tab the owner turned off, or that has nothing in it, has no page. */
+export const isTabShown = (
+  tab: ProfileTab,
   resumeData: Parameters<typeof visibleTabs>[0],
-): ProfileTab => {
-  const requested = parseProfileTab(tab);
-  return visibleTabs(resumeData).includes(requested) ? requested : 'about';
-};
+): boolean => visibleTabs(resumeData).includes(tab);

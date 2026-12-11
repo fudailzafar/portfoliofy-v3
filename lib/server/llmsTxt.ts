@@ -3,7 +3,7 @@ import { getUserData } from '@/app/[username]/utils';
 import { estimateReadMinutes, getAllPageAttachments } from '@/lib/resume';
 import { SITE_URL } from '@/lib/site';
 import { getCanonicalUrl } from '@/lib/utils';
-import { visibleTabs } from '@/lib/seo';
+import { postPath, tabPath, visibleTabs } from '@/lib/seo';
 import {
   getCachedCustomDomainByUserId,
   getCachedUserIdByUsername,
@@ -48,7 +48,7 @@ export async function getMainDomainLlmsTxt(): Promise<string> {
 ## How the site is organized
 
 - Profiles: ${SITE_URL}/{username}
-- A person's writing: ${SITE_URL}/{username}/{slug}
+- A person's writing: ${SITE_URL}/{username}/writing/{slug}
 - A plain-text summary of one person: ${SITE_URL}/{username}/llms.txt
 - AI apps can read and edit a person's own profile, with their sign-in, through the MCP server at ${SITE_URL}/api/mcp
 
@@ -125,7 +125,7 @@ export async function getUserLlmsTxt(
 
   if (visibleTabs(resume.resumeData).includes('gallery')) {
     const photos = (resume.resumeData.gallery || []).filter((p) => !p.hidden);
-    out += `\n## Gallery\n\n[${photos.length} photos and videos](${baseUrl}?tab=gallery)\n`;
+    out += `\n## Gallery\n\n[${photos.length} photos and videos](${baseUrl}${tabPath('gallery')})\n`;
     for (const photo of photos.filter((p) => p.caption).slice(0, 50)) {
       out += `- ${oneLine(photo.caption)}\n`;
     }
@@ -144,7 +144,7 @@ export async function getUserLlmsTxt(
     out += `\n## Writing\n\n`;
     for (const post of posts) {
       const readTime = `${estimateReadMinutes(post.content || '')} min read`;
-      out += `- [${oneLine(post.title) || 'Untitled'}](${baseUrl}/${post.slug}): ${readTime}\n`;
+      out += `- [${oneLine(post.title) || 'Untitled'}](${baseUrl}${postPath(post.slug as string)}): ${readTime}\n`;
     }
   }
 
