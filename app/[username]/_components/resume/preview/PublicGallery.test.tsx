@@ -15,7 +15,7 @@ const photo = (id: string, extra = {}) => ({
 });
 
 describe('PublicGallery', () => {
-  it('shows visible photos at their own size, captions standing in for alt text', () => {
+  it('shows visible photos as equal tiles, captions standing in for alt text', () => {
     const html = renderToStaticMarkup(
       <PublicGallery
         photos={[

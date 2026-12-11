@@ -6,8 +6,8 @@ import { Lightbox } from '@/components/composite/Lightbox';
 import { getOptimizedImageUrl } from '@/lib/utils';
 import { themeClassesAbove } from './AttachmentsPreview';
 
-// A masonry grid that runs past the page column to the window's edges, with
-// each photo at its own proportions. Clicking one opens the Lightbox.
+// A grid of equal 4:5 tiles inside the page column, each photo centre-cropped
+// to fill. Clicking one opens the Lightbox, which shows it whole.
 export function PublicGallery({
   photos,
 }: {
@@ -27,7 +27,7 @@ export function PublicGallery({
     <>
       <div
         ref={gridRef}
-        className="relative left-1/2 w-screen -translate-x-1/2 columns-2 gap-4 px-4 sm:columns-3 lg:columns-4 2xl:columns-5 print:hidden"
+        className="grid w-full grid-cols-2 gap-3 min-[481px]:grid-cols-3 print:hidden"
       >
         {visible.map((photo, index) => (
           <button
@@ -39,7 +39,7 @@ export function PublicGallery({
               setCurrentIndex(index);
               setLightboxOpen(true);
             }}
-            className="mb-4 block w-full break-inside-avoid overflow-hidden rounded-lg bg-[var(--theme-media-bg)] outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
+            className="block aspect-[4/5] w-full overflow-hidden rounded-lg bg-[var(--theme-media-bg)] outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
           >
             {photo.type === 'video' ? (
               <video
@@ -51,7 +51,7 @@ export function PublicGallery({
                 preload="metadata"
                 width={photo.width}
                 height={photo.height}
-                className="block h-auto w-full"
+                className="block h-full w-full object-cover"
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +61,7 @@ export function PublicGallery({
                 width={photo.width}
                 height={photo.height}
                 loading={index < 8 ? 'eager' : 'lazy'}
-                className="block h-auto w-full"
+                className="block h-full w-full object-cover"
               />
             )}
           </button>
