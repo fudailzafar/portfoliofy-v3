@@ -17,6 +17,13 @@ import {
   useSidebarStore,
 } from '@/store/useSidebarStore';
 
+// The page fades in whenever its key changes. Switching a profile's tabs
+// rewrites the address (/ada becomes /ada/writing) without leaving the page,
+// so those addresses share a key and the profile isn't remounted or faded.
+// A post (/ada/writing/notes) is a different page and keeps its own key.
+export const pageKey = (pathname: string): string =>
+  pathname.replace(/^(\/[^/]+)?\/(writing|gallery)\/?$/, '$1') || '/';
+
 export function ClientLayoutWrapper({
   children,
 }: {
@@ -100,7 +107,7 @@ export function ClientLayoutWrapper({
           className="relative z-10 flex min-h-screen min-w-0 flex-1 flex-col bg-surface-1 print:!transform-none print:shadow-none"
         >
           <motion.div
-            key={pathname}
+            key={pageKey(pathname)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
