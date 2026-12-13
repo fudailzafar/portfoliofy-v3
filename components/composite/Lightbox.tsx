@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { SpeakerHighIcon, SpeakerSlashIcon } from '@phosphor-icons/react/ssr';
 import { AttachmentSchemaType } from '@/lib/resume';
 import { cn, getOptimizedImageUrl } from '@/lib/utils';
 
@@ -54,11 +55,14 @@ export function Lightbox({
 }: LightboxProps) {
   const isTouch = useIsTouch();
   const [showContent, setShowContent] = useState(false);
+  // Videos play with sound when the lightbox opens; the visitor can mute.
+  const [muted, setMuted] = useState(false);
   const closeTimer = useRef<number>(0);
   const count = attachments.length;
 
   useEffect(() => {
     if (!open) return;
+    setMuted(false);
     window.clearTimeout(closeTimer.current);
     const delay = prefersReducedMotion() ? 0 : CONTENT_DELAY_MS;
     const timer = window.setTimeout(() => setShowContent(true), delay);
@@ -152,6 +156,8 @@ export function Lightbox({
                             attachments={attachments}
                             currentIndex={currentIndex}
                             onIndexChange={onIndexChange}
+                            muted={muted}
+                            onSoundBlocked={() => setMuted(true)}
                           />
                         ) : (
                           <DesktopView
@@ -161,7 +167,29 @@ export function Lightbox({
                             onNext={next}
                             onPrevious={previous}
                             onClose={requestClose}
+                            muted={muted}
+                            onSoundBlocked={() => setMuted(true)}
                           />
+                        )}
+
+                        {attachments[currentIndex]?.type === 'video' && (
+                          <div className="pointer-events-none absolute inset-x-0 top-0 z-[200] flex h-[108px] items-center justify-end px-[18px] pt-[env(safe-area-inset-top)]">
+                            <button
+                              type="button"
+                              aria-label={muted ? 'Unmute' : 'Mute'}
+                              onClick={() => setMuted((m) => !m)}
+                              className={cn(
+                                PILL_CLASS,
+                                'mx-0 w-9 justify-center px-0 outline-none focus-visible:ring-2 focus-visible:ring-theme-primary active:brightness-95',
+                              )}
+                            >
+                              {muted ? (
+                                <SpeakerSlashIcon size={18} weight="bold" />
+                              ) : (
+                                <SpeakerHighIcon size={18} weight="bold" />
+                              )}
+                            </button>
+                          </div>
                         )}
 
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[200] flex h-[108px] items-center px-[18px]">
@@ -225,18 +253,43 @@ function fitStyle(attachment: AttachmentSchemaType): React.CSSProperties {
 function Media({
   attachment,
   label,
+  muted,
+  onSoundBlocked,
 }: {
   attachment: AttachmentSchemaType;
   label: string;
+  // Off for items that aren't the one on screen.
+  muted: boolean;
+  onSoundBlocked: () => void;
 }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const isVideo = attachment.type === 'video';
+
+  // `muted` is a property, not just an attribute, so it is set directly. A
+  // browser that won't start a video with sound (Safari, mostly) falls back
+  // to muted, and the button follows.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = muted;
+    if (!muted && video.paused) {
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+        onSoundBlocked();
+      });
+    }
+  }, [muted, isVideo, onSoundBlocked]);
+
   const src = getOptimizedImageUrl(attachment.url) || attachment.url;
   return attachment.type === 'video' ? (
     <video
+      ref={videoRef}
       src={src}
       aria-label={attachment.alt || label}
       autoPlay
       loop
-      muted
+      muted={muted}
       playsInline
       className="block h-full w-full object-contain"
     />
@@ -258,6 +311,8 @@ function DesktopView({
   onNext,
   onPrevious,
   onClose,
+  muted,
+  onSoundBlocked,
 }: {
   attachment: AttachmentSchemaType;
   index: number;
@@ -265,6 +320,8 @@ function DesktopView({
   onNext: () => void;
   onPrevious: () => void;
   onClose: () => void;
+  muted: boolean;
+  onSoundBlocked: () => void;
 }) {
   const kind = attachment.type === 'video' ? 'Video' : 'Image';
   return (
@@ -279,6 +336,8 @@ function DesktopView({
         <Media
           attachment={attachment}
           label={`${kind} ${index + 1} of ${count}`}
+          muted={muted}
+          onSoundBlocked={onSoundBlocked}
         />
         {count > 1 && (
           <>
@@ -306,10 +365,14 @@ function SwipeView({
   attachments,
   currentIndex,
   onIndexChange,
+  muted,
+  onSoundBlocked,
 }: {
   attachments: AttachmentSchemaType[];
   currentIndex: number;
   onIndexChange: (index: number) => void;
+  muted: boolean;
+  onSoundBlocked: () => void;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const count = attachments.length;
@@ -349,6 +412,8 @@ function SwipeView({
               <Media
                 attachment={attachment}
                 label={`${attachment.type === 'video' ? 'Video' : 'Image'} ${i + 1} of ${count}`}
+                muted={muted || i !== currentIndex}
+                onSoundBlocked={onSoundBlocked}
               />
             </div>
           )}
