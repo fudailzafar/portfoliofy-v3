@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {} }),
   useParams: () => ({}),
+  usePathname: () => '/',
 }));
 vi.mock('@/components/composite/AvatarStack', () => ({
   AvatarStack: () => null,

@@ -1,7 +1,8 @@
 'use client';
 
 import { postPath } from '@/lib/seo';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useMediaLightbox } from '@/lib/MediaLinksContext';
 import { useParams, useRouter } from 'next/navigation';
 import { AttachmentSchemaType, resolveAttachedPages } from '@/lib/resume';
 import { Lightbox } from '@/components/composite/Lightbox';
@@ -34,14 +35,23 @@ export function AttachmentsPreview({
   // Showcase strips: the 320px-tall strip posts use, not 90px thumbnails.
   large?: boolean;
 }) {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [themeClassName, setThemeClassName] = useState('theme-default');
   const stripRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
   const isPersonalDomainView = usePersonalDomainView();
   const resumePages = useResumePages();
+
+  // The lightbox only knows about image/video — a page attachment gets its
+  // own thumbnail card below and navigates to its own URL on click instead.
+  const mediaAttachments = (attachments || []).filter((a) => a.type !== 'page');
+  const lightbox = useMediaLightbox(mediaAttachments);
+
+  // The lightbox renders in a portal, so carry the profile's theme along. Done
+  // when it opens, since a link can open it with no click.
+  useEffect(() => {
+    if (lightbox.open) setThemeClassName(themeClassesAbove(stripRef.current));
+  }, [lightbox.open]);
 
   if (!attachments || attachments.length === 0) {
     return null;
@@ -50,19 +60,12 @@ export function AttachmentsPreview({
   // Page entries are {id, type:'page'} stubs; resolve them against resume.pages.
   const attachedPages = resolveAttachedPages(attachments, resumePages);
 
-  // The lightbox only knows about image/video — a page attachment gets its
-  // own thumbnail card below and navigates to its own URL on click instead.
-  const mediaAttachments = attachments.filter((a) => a.type !== 'page');
-
   const handleOpenLightbox = (attachment: AttachmentSchemaType) => {
     const mediaIndex = mediaAttachments.findIndex(
       (a) => a.id === attachment.id,
     );
     if (mediaIndex === -1) return;
-    // The lightbox renders in a portal, so carry the profile's theme along.
-    setThemeClassName(themeClassesAbove(stripRef.current));
-    setCurrentIndex(mediaIndex);
-    setLightboxOpen(true);
+    lightbox.openAt(mediaIndex);
   };
 
   const handleOpenPage = (page: AttachmentSchemaType) => {
@@ -122,10 +125,11 @@ export function AttachmentsPreview({
 
       <Lightbox
         attachments={mediaAttachments}
-        currentIndex={currentIndex}
-        open={lightboxOpen}
-        onOpenChange={setLightboxOpen}
-        onIndexChange={setCurrentIndex}
+        currentIndex={lightbox.index}
+        open={lightbox.open}
+        onOpenChange={(open) => !open && lightbox.close()}
+        onIndexChange={lightbox.setIndex}
+        linkFor={lightbox.linkFor}
         themeClassName={themeClassName}
       />
     </>

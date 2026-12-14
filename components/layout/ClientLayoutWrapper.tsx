@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { parseMediaPath } from '@/lib/mediaLinks';
 import { GlobalSidebar } from './GlobalSidebar';
 import {
   Tooltip,
@@ -17,12 +18,15 @@ import {
   useSidebarStore,
 } from '@/store/useSidebarStore';
 
-// The page fades in whenever its key changes. Switching a profile's tabs
-// rewrites the address (/ada becomes /ada/writing) without leaving the page,
+// The page fades in whenever its key changes. Switching a profile's tabs, or
+// opening one of its photos or videos in the lightbox, rewrites the address
+// (/ada becomes /ada/writing or /ada/gallery/<id>) without leaving the page,
 // so those addresses share a key and the profile isn't remounted or faded.
 // A post (/ada/writing/notes) is a different page and keeps its own key.
-export const pageKey = (pathname: string): string =>
-  pathname.replace(/^(\/[^/]+)?\/(writing|gallery)\/?$/, '$1') || '/';
+export const pageKey = (pathname: string): string => {
+  const profilePath = parseMediaPath(pathname)?.profilePath ?? pathname;
+  return profilePath.replace(/^(\/[^/]+)?\/(writing|gallery)\/?$/, '$1') || '/';
+};
 
 export function ClientLayoutWrapper({
   children,

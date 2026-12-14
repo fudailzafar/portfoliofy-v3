@@ -3,7 +3,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { SpeakerHighIcon, SpeakerSlashIcon } from '@phosphor-icons/react/ssr';
+import {
+  LinkSimpleIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
+} from '@phosphor-icons/react/ssr';
 import { AttachmentSchemaType } from '@/lib/resume';
 import { cn, getOptimizedImageUrl } from '@/lib/utils';
 
@@ -40,6 +44,8 @@ interface LightboxProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onIndexChange: (index: number) => void;
+  // The address to copy for an item. Without it there is no Copy link button.
+  linkFor?: (id: string) => string | undefined;
   // The profile's theme classes: the lightbox renders in a portal, outside
   // the element that sets the theme's colours.
   themeClassName?: string;
@@ -51,12 +57,15 @@ export function Lightbox({
   open,
   onOpenChange,
   onIndexChange,
+  linkFor,
   themeClassName = 'theme-default',
 }: LightboxProps) {
   const isTouch = useIsTouch();
   const [showContent, setShowContent] = useState(false);
   // Videos play with sound when the lightbox opens; the visitor can mute.
   const [muted, setMuted] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number>(0);
   const closeTimer = useRef<number>(0);
   const count = attachments.length;
 
@@ -69,7 +78,42 @@ export function Lightbox({
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(closeTimer.current);
+      window.clearTimeout(copiedTimer.current);
+    },
+    [],
+  );
+
+  // "Copied link" belongs to the item it was copied from.
+  useEffect(() => setCopied(false), [currentIndex, open]);
+
+  const currentLink = attachments[currentIndex]
+    ? linkFor?.(attachments[currentIndex].id)
+    : undefined;
+
+  const copyLink = async () => {
+    if (!currentLink) return;
+    try {
+      await navigator.clipboard.writeText(currentLink);
+    } catch {
+      // Older browsers and insecure pages: select it in a hidden field.
+      const field = document.createElement('textarea');
+      field.value = currentLink;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.append(field);
+      field.select();
+      const done = document.execCommand('copy');
+      field.remove();
+      if (!done) return;
+    }
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
 
   const requestClose = useCallback(() => {
     setShowContent(false);
@@ -172,23 +216,40 @@ export function Lightbox({
                           />
                         )}
 
-                        {attachments[currentIndex]?.type === 'video' && (
-                          <div className="pointer-events-none absolute inset-x-0 top-0 z-[200] flex h-[108px] items-center justify-end px-[18px] pt-[env(safe-area-inset-top)]">
-                            <button
-                              type="button"
-                              aria-label={muted ? 'Unmute' : 'Mute'}
-                              onClick={() => setMuted((m) => !m)}
-                              className={cn(
-                                PILL_CLASS,
-                                'mx-0 w-9 justify-center px-0 outline-none focus-visible:ring-2 focus-visible:ring-theme-primary active:brightness-95',
-                              )}
-                            >
-                              {muted ? (
-                                <SpeakerSlashIcon size={18} weight="bold" />
-                              ) : (
-                                <SpeakerHighIcon size={18} weight="bold" />
-                              )}
-                            </button>
+                        {(currentLink ||
+                          attachments[currentIndex]?.type === 'video') && (
+                          <div className="pointer-events-none absolute inset-x-0 top-0 z-[200] flex h-[108px] items-center px-[18px] pt-[env(safe-area-inset-top)]">
+                            {currentLink && (
+                              <button
+                                type="button"
+                                onClick={copyLink}
+                                aria-live="polite"
+                                className={cn(
+                                  PILL_CLASS,
+                                  'gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-theme-primary active:brightness-95',
+                                )}
+                              >
+                                <LinkSimpleIcon size={16} weight="bold" />
+                                {copied ? 'Copied link' : 'Copy link'}
+                              </button>
+                            )}
+                            {attachments[currentIndex]?.type === 'video' && (
+                              <button
+                                type="button"
+                                aria-label={muted ? 'Unmute' : 'Mute'}
+                                onClick={() => setMuted((m) => !m)}
+                                className={cn(
+                                  PILL_CLASS,
+                                  'ml-auto mr-0 w-9 justify-center px-0 outline-none focus-visible:ring-2 focus-visible:ring-theme-primary active:brightness-95',
+                                )}
+                              >
+                                {muted ? (
+                                  <SpeakerSlashIcon size={18} weight="bold" />
+                                ) : (
+                                  <SpeakerHighIcon size={18} weight="bold" />
+                                )}
+                              </button>
+                            )}
                           </div>
                         )}
 

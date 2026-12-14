@@ -201,6 +201,7 @@ export async function ProfileTabPage({
               applyTheme={isPersonalDomainView}
               username={username}
               initialTab={initialTab}
+              profileUrl={canonicalUrl}
             />
           ) : (
             <div
@@ -228,6 +229,7 @@ export async function ProfileTabPage({
                 }
                 isPersonalDomainView={isPersonalDomainView}
                 initialTab={initialTab}
+                profileUrl={canonicalUrl}
               />
             </div>
           )}
