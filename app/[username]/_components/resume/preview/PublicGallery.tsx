@@ -44,6 +44,7 @@ export function PublicGallery({
             {photo.type === 'video' ? (
               <video
                 src={photo.url}
+                poster={getOptimizedImageUrl(photo.poster)}
                 autoPlay
                 loop
                 muted

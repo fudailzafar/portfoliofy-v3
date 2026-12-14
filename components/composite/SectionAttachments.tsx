@@ -12,7 +12,7 @@ import {
   ArrowRightIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
-import { cn } from '@/lib/utils';
+import { cn, getOptimizedImageUrl } from '@/lib/utils';
 
 interface SectionAttachmentsProps {
   attachments: AttachmentSchemaType[];
@@ -191,6 +191,7 @@ export function SectionAttachments({
                 {attachment.type === 'video' ? (
                   <video
                     src={attachment.url}
+                    poster={getOptimizedImageUrl(attachment.poster)}
                     autoPlay
                     loop
                     muted

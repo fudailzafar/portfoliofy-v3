@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { POST as uploadHandler } from 'next-s3-upload/route';
 import { checkRateLimit } from '@/lib/server/rateLimit';
 
-const UPLOAD_MAX_REQUESTS = 20;
+// A video takes two: the file and its poster frame.
+const UPLOAD_MAX_REQUESTS = 40;
 const UPLOAD_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
 const ALLOWED_FILE_TYPES = new Set([

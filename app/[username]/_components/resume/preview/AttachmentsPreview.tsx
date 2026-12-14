@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AttachmentSchemaType, resolveAttachedPages } from '@/lib/resume';
 import { Lightbox } from '@/components/composite/Lightbox';
+import { getOptimizedImageUrl } from '@/lib/utils';
 import { PageAttachmentCard } from '@/components/composite/PageAttachmentCard';
 import { usePersonalDomainView } from '@/lib/ProfileUrlContext';
 import { useResumePages } from '@/lib/ResumePagesContext';
@@ -98,6 +99,7 @@ export function AttachmentsPreview({
             {attachment.type === 'video' ? (
               <video
                 src={attachment.url}
+                poster={getOptimizedImageUrl(attachment.poster)}
                 autoPlay
                 loop
                 muted
