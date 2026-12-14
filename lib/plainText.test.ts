@@ -82,9 +82,15 @@ describe('clipAtSentence', () => {
     expect(out.endsWith('word…')).toBe(true);
   });
 
-  it('does not end a sentence at an abbreviation, initial, decimal or domain', () => {
+  it('ends a sentence after a single capital letter, like "in C."', () => {
+    const first = 'I wrote my first Hello World program in C.';
+    const text = `${first} After that, ${'word '.repeat(40)}`;
+    expect(clipAtSentence(text, 155)).toBe(first);
+  });
+
+  it('does not end a sentence at an abbreviation, decimal or domain', () => {
     const lead = 'a'.repeat(90);
-    for (const stop of ['e.g.', 'Dr.', 'A.', 'Inc.']) {
+    for (const stop of ['e.g.', 'Dr.', 'Inc.']) {
       const out = clipAtSentence(`${lead} ${stop} ${'b'.repeat(100)}`, 155);
       expect(out.endsWith('…')).toBe(true);
     }
