@@ -4,14 +4,11 @@ import { estimateReadMinutes, getAllPageAttachments } from '@/lib/resume';
 import { SITE_URL } from '@/lib/site';
 import { getCanonicalUrl } from '@/lib/utils';
 import { postPath, tabPath, visibleTabs } from '@/lib/seo';
+import { clipAtSentence, plainText } from '@/lib/plainText';
 import {
   getCachedCustomDomainByUserId,
   getCachedUserIdByUsername,
 } from '@/lib/server/cachedFunctions';
-
-function stripHtml(html?: string): string {
-  return html ? html.replace(/<[^>]*>?/gm, '').trim() : '';
-}
 
 // One line, safe inside a Markdown list item.
 function oneLine(text?: string): string {
@@ -89,7 +86,7 @@ export async function getUserLlmsTxt(
 
   const { header, summary, workExperience, projects, sideProjects } =
     resume.resumeData;
-  const bio = stripHtml(summary).slice(0, 300);
+  const bio = clipAtSentence(plainText(summary), 300);
   const updated = resume.updatedAt ? new Date(resume.updatedAt) : null;
 
   let out = `# ${oneLine(header.name)}\n`;
@@ -118,7 +115,7 @@ export async function getUserLlmsTxt(
       const name = p.link?.startsWith('http')
         ? `[${oneLine(p.title)}](${p.link})`
         : oneLine(p.title);
-      const about = oneLine(stripHtml(p.description)).slice(0, 160);
+      const about = clipAtSentence(plainText(p.description), 160);
       out += `- ${name}${p.year ? ` (${p.year})` : ''}${about ? `: ${about}` : ''}\n`;
     }
   }

@@ -111,7 +111,8 @@ export async function profileMetadata(
       description,
       images: [
         {
-          url: customOgImage || `${SITE_URL}/${username}/og`,
+          // On a custom domain the image is served from that domain too.
+          url: customOgImage || `${profileUrl}/og`,
           width: 1200,
           height: 630,
           alt: `${resume.resumeData.header.name}'s profile`,

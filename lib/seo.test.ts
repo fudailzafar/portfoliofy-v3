@@ -26,6 +26,16 @@ describe('metaDescription', () => {
     expect(out.endsWith('word…')).toBe(true);
   });
 
+  it('cuts at the last full sentence when one fits', () => {
+    const first = `${'a'.repeat(100)}.`;
+    const text = `${first} ${'b'.repeat(100)}.`;
+    expect(metaDescription(text)).toBe(first);
+  });
+
+  it('keeps paragraphs apart', () => {
+    expect(metaDescription('<p>One.</p><p>Two.</p>')).toBe('One. Two.');
+  });
+
   it('decodes entities so snippets read "R&D", not "R&amp;D"', () => {
     expect(metaDescription('<p>R&amp;D &lt;3 &quot;labs&quot;</p>')).toBe(
       'R&D <3 "labs"',

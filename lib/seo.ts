@@ -1,34 +1,14 @@
 import type { ResumeDataSchemaType } from './resume';
-
-const ENTITIES: Record<string, string> = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&nbsp;': ' ',
-};
-
-// Plain text from the editor's HTML. Entities are decoded because Next
-// escapes the description again; "R&amp;D" would otherwise show in results.
-const stripHtml = (html?: string) =>
-  html
-    ? html
-        .replace(/<[^>]*>?/gm, ' ')
-        .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (e) => ENTITIES[e])
-    : '';
+import { clipAtSentence, plainText } from './plainText';
 
 // Search results cut descriptions at about 155 characters, so a longer one is
-// shortened at a word boundary instead of mid-word.
+// shortened at the last full sentence that fits, or at a word if none does.
 const DESCRIPTION_MAX = 155;
 
 /** Plain text from HTML, collapsed to one line and kept under 155 characters. */
 export function metaDescription(html?: string, fallback?: string): string {
-  const text = stripHtml(html).replace(/\s+/g, ' ').trim() || fallback || '';
-  if (text.length <= DESCRIPTION_MAX) return text;
-  const cut = text.slice(0, DESCRIPTION_MAX - 1);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/, '')}…`;
+  const text = plainText(html) || fallback || '';
+  return clipAtSentence(text, DESCRIPTION_MAX);
 }
 
 /** The name, then the line under it on the profile: "Role in Place". */
