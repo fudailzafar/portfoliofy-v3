@@ -71,11 +71,9 @@ describe('clipAtSentence', () => {
     expect(clipAtSentence(text, 155)).toBe(`${'a'.repeat(90)}?”`);
   });
 
-  it('falls back to a word with an ellipsis when no sentence is long enough', () => {
+  it('uses a short sentence when it is the only one that fits', () => {
     const text = `Hi. ${'word '.repeat(60)}`;
-    const out = clipAtSentence(text, 155);
-    expect(out.length).toBeLessThanOrEqual(155);
-    expect(out.endsWith('word…')).toBe(true);
+    expect(clipAtSentence(text, 155)).toBe('Hi.');
   });
 
   it('falls back to a word when there is no sentence end at all', () => {
