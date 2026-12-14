@@ -57,12 +57,10 @@ const NOT_A_SENTENCE_END =
 
 /**
  * Text kept to `max` characters. Cut after the last full sentence that fits,
- * when that keeps at least half of `max`; otherwise at a word, with "…".
+ * however short; if none ends within `max`, at a word, with "…".
  */
 export function clipAtSentence(text: string, max: number): string {
   if (text.length <= max) return text;
-  const minimum = Math.floor(max / 2);
-
   let end = 0;
   for (const m of text.slice(0, max).matchAll(/[.!?…]+[)"'”’\]]*/g)) {
     const stop = m.index + m[0].length;
@@ -73,10 +71,11 @@ export function clipAtSentence(text: string, max: number): string {
     if (NOT_A_SENTENCE_END.test(word.replace(/^[("'“‘[]+/, ''))) continue;
     end = stop;
   }
-  if (end >= minimum) return text.slice(0, end).trim();
+  if (end > 0) return text.slice(0, end).trim();
 
   const cut = text.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(' ');
-  const atWord = lastSpace > minimum ? cut.slice(0, lastSpace) : cut;
+  // A space in the first half is a long unbroken run; cut inside it instead.
+  const atWord = lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut;
   return `${atWord.replace(/[\s,;:.–—-]+$/, '')}…`;
 }
