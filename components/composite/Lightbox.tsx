@@ -286,6 +286,7 @@ function Media({
     <video
       ref={videoRef}
       src={src}
+      poster={getOptimizedImageUrl(attachment.poster)}
       aria-label={attachment.alt || label}
       autoPlay
       loop

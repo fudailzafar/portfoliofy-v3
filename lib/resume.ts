@@ -45,6 +45,12 @@ export const AttachmentSchema = z.object({
     .describe(
       'S3 URL of the attachment (image/video source, or a page thumbnail)',
     ),
+  // A still frame of a video, made in the browser at upload. Videos from
+  // before posters existed have none.
+  poster: z
+    .string()
+    .optional()
+    .describe('S3 URL of a still frame shown before the video loads'),
   type: z.enum(['image', 'video', 'page']).describe('Type of attachment'),
   filename: z.string().optional().describe('Original filename'),
   width: z.number().optional().describe('Width of the media'),

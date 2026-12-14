@@ -11,6 +11,7 @@ import { usePresignedUpload } from 'next-s3-upload';
 import { XIcon, DotsSixVerticalIcon } from '@phosphor-icons/react/ssr';
 import { Spinner } from '@/components/ui/spinner';
 import { AttachmentSchemaType } from '@/lib/resume';
+import { captureVideoPoster } from '@/lib/videoPoster';
 import {
   DndContext,
   closestCenter,
@@ -85,6 +86,7 @@ function SortableAttachmentRow({
         {attachment.type === 'video' ? (
           <video
             src={attachment.url}
+            poster={attachment.poster}
             autoPlay
             loop
             muted
@@ -196,6 +198,27 @@ export function MediaUploadDialog({
     });
   };
 
+  // A still frame for a video, or undefined for anything else, or if the
+  // browser can't make or upload one.
+  const uploadPoster = async (
+    file: File,
+    type: 'image' | 'video',
+  ): Promise<string | undefined> => {
+    if (type !== 'video') return undefined;
+    try {
+      const blob = await captureVideoPoster(file);
+      if (!blob) return undefined;
+      const name = `${file.name.replace(/\.[^.]+$/, '')}-poster.jpg`;
+      const { url } = await uploadToS3(
+        new File([blob], name, { type: 'image/jpeg' }),
+      );
+      return url;
+    } catch (error) {
+      console.error('Poster upload failed:', error);
+      return undefined;
+    }
+  };
+
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
@@ -225,7 +248,10 @@ export function MediaUploadDialog({
           prev.map((f) => (f.id === item.id ? { ...f, progress: 50 } : f)),
         );
 
+        // The poster uploads alongside the video, and never fails it.
+        const posterPromise = uploadPoster(item.file, item.type);
         const { url } = await uploadToS3(item.file);
+        const poster = await posterPromise;
 
         setUploadingFiles((prev) => prev.filter((f) => f.id !== item.id));
         setUploadedAttachments((prev) => [
@@ -233,6 +259,7 @@ export function MediaUploadDialog({
           {
             id: item.id,
             url,
+            ...(poster && { poster }),
             type: item.type,
             filename: item.file.name,
             width: dimensions.width,
