@@ -1,7 +1,7 @@
 import type { ResumeDataSchemaType } from './resume';
+import { plainText } from './plainText';
 
-const stripHtml = (html?: string) =>
-  html ? html.replace(/<[^>]*>?/gm, '').trim() : '';
+const stripHtml = plainText;
 
 // JSON for a <script type="application/ld+json"> tag. Escapes the characters
 // that could close the tag or break the script, since profiles put user text
@@ -42,7 +42,46 @@ export function buildPostBreadcrumbJsonLd({
   };
 }
 
+// Google sign-in photos are served at the size in the URL's tail ("=s96-c" is
+// a 96px square crop). That is far too small for a search result or an answer
+// engine, so the schema asks for 512px. Only the structured data uses this:
+// the avatar people see on the page is untouched. Any other URL stays as is.
+export function schemaImageUrl(url?: string): string | undefined {
+  if (!url) return url;
+  return url.replace(
+    /^(https:\/\/lh\d\.googleusercontent\.com\/[^?#]*=)s\d+(-c)?$/i,
+    '$1s512-c',
+  );
+}
+
 const isCurrent = (end?: string | null) => !end || /^now$/i.test(end.trim());
+
+const MONTHS = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+
+// 1 to 12 from "3", "03", "March" or "Mar"; 0 when blank or unreadable.
+const monthNumber = (month?: string): number => {
+  const text = (month || '').trim().toLowerCase();
+  const number = parseInt(text, 10);
+  if (number >= 1 && number <= 12) return number;
+  return MONTHS.indexOf(text.slice(0, 3)) + 1;
+};
+
+// Sorts by start, year then month. An unreadable year counts as oldest.
+const startOf = (w: { start?: string; startMonth?: string }): number =>
+  (parseInt(w.start || '', 10) || 0) * 100 + monthNumber(w.startMonth);
 
 // schema.org ProfilePage for a public profile, so search engines and agents
 // read it as one person. Uses only what the profile shows: hidden entries
@@ -87,14 +126,20 @@ export function buildProfileJsonLd({
     name: e.school,
     ...(e.link?.startsWith('http') && { url: e.link }),
   }));
-  const currentRole = work.find((w) => isCurrent(w.end))?.title;
+  // Several roles can be current. The one that started last is the job title;
+  // on a tie, the one listed first.
+  const currentRole = work
+    .filter((w) => isCurrent(w.end))
+    .reduce<
+      (typeof work)[number] | undefined
+    >((latest, w) => (!latest || startOf(w) > startOf(latest) ? w : latest), undefined)?.title;
 
   const person = {
     '@type': 'Person',
     '@id': personId(url),
     name: header.name,
     url,
-    ...(image && { image }),
+    ...(image && { image: schemaImageUrl(image) }),
     ...(header.shortAbout && { description: header.shortAbout }),
     ...(currentRole && { jobTitle: currentRole }),
     ...(header.location && {

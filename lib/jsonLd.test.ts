@@ -3,6 +3,7 @@ import {
   buildPostBreadcrumbJsonLd,
   buildProfileJsonLd,
   personId,
+  schemaImageUrl,
   serializeJsonLd,
 } from './jsonLd';
 import type { ResumeDataSchemaType } from './resume';
@@ -76,6 +77,126 @@ describe('serializeJsonLd', () => {
     expect(out).toContain('\\u0026');
     expect(out).toContain('\\u2028');
     expect(JSON.parse(out).a).toBe('x & y z');
+  });
+});
+
+const work = (title: string, start: string, extra: object = {}) => ({
+  company: `${title} Co`,
+  location: 'London',
+  title,
+  start,
+  end: 'Now',
+  description: '',
+  hidden: false,
+  ...extra,
+});
+const jobTitle = (workExperience: object[]) =>
+  (
+    buildProfileJsonLd({
+      resume: resume({ workExperience: workExperience as any }),
+      url: 'https://example.com/ada',
+    }).mainEntity as Record<string, any>
+  ).jobTitle;
+
+describe('job title', () => {
+  it('is the current role that started last, whatever the list order', () => {
+    expect(
+      jobTitle([work('Founder', '2024'), work('Principal Engineer', '2026')]),
+    ).toBe('Principal Engineer');
+    expect(
+      jobTitle([work('Principal Engineer', '2026'), work('Founder', '2024')]),
+    ).toBe('Principal Engineer');
+  });
+
+  it('breaks a same-year tie by start month, as a number, name or abbreviation', () => {
+    expect(
+      jobTitle([
+        work('A', '2025', { startMonth: '3' }),
+        work('B', '2025', { startMonth: 'September' }),
+        work('C', '2025', { startMonth: 'Jun' }),
+      ]),
+    ).toBe('B');
+    expect(
+      jobTitle([
+        work('A', '2025', { startMonth: '10' }),
+        work('B', '2025', { startMonth: '09' }),
+      ]),
+    ).toBe('A');
+  });
+
+  it('counts a missing month as earlier than any month of that year', () => {
+    expect(
+      jobTitle([work('A', '2025'), work('B', '2025', { startMonth: 'Jan' })]),
+    ).toBe('B');
+  });
+
+  it('keeps the first listed on a full tie', () => {
+    expect(jobTitle([work('A', '2025'), work('B', '2025')])).toBe('A');
+  });
+
+  it('ignores ended and hidden roles, however recent', () => {
+    expect(
+      jobTitle([
+        work('Ended', '2026', { end: '2026' }),
+        work('Hidden', '2026', { hidden: true }),
+        work('Current', '2020'),
+      ]),
+    ).toBe('Current');
+  });
+
+  it('treats a blank end as current, and an unreadable year as oldest', () => {
+    expect(jobTitle([work('A', 'soon', { end: '' }), work('B', '2019')])).toBe(
+      'B',
+    );
+  });
+
+  it('is left out when no role is current', () => {
+    expect(jobTitle([work('Old', '2019', { end: '2020' })])).toBeUndefined();
+  });
+});
+
+describe('schemaImageUrl', () => {
+  it('asks Google photos for 512px instead of 96px', () => {
+    expect(
+      schemaImageUrl('https://lh3.googleusercontent.com/a/ACg8oc=s96-c'),
+    ).toBe('https://lh3.googleusercontent.com/a/ACg8oc=s512-c');
+    expect(schemaImageUrl('https://lh4.googleusercontent.com/a/x=s64')).toBe(
+      'https://lh4.googleusercontent.com/a/x=s512-c',
+    );
+  });
+
+  it('leaves every other URL alone', () => {
+    for (const url of [
+      'https://cdn.example.com/me.png',
+      'https://lh3.googleusercontent.com/a/ACg8oc',
+      'https://lh3.googleusercontent.com/a/x=s96-c?v=1',
+      'https://evil.example/lh3.googleusercontent.com/a=s96-c',
+    ]) {
+      expect(schemaImageUrl(url)).toBe(url);
+    }
+    expect(schemaImageUrl(undefined)).toBeUndefined();
+    expect(schemaImageUrl('')).toBe('');
+  });
+
+  it('is what the Person carries, while other images stay as given', () => {
+    const ld = buildProfileJsonLd({
+      resume: resume(),
+      url: 'https://example.com/ada',
+      image: 'https://lh3.googleusercontent.com/a/x=s96-c',
+    });
+    expect((ld.mainEntity as any).image).toBe(
+      'https://lh3.googleusercontent.com/a/x=s512-c',
+    );
+  });
+});
+
+describe('plain text in the schema', () => {
+  it('keeps paragraphs apart and decodes entities', () => {
+    const ld = buildProfileJsonLd({
+      resume: resume({ summary: '<p>I run SF.</p><p>Ranked R&amp;D.</p>' }),
+      url: 'https://example.com/ada',
+    });
+    expect(ld.description).toBe('I run SF. Ranked R&D.');
   });
 });
 
