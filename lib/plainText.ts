@@ -51,9 +51,11 @@ export function plainText(html?: string | null): string {
     .trim();
 }
 
-// A full stop after one of these doesn't end a sentence.
+// A full stop after one of these doesn't end a sentence. A lone letter is not
+// on the list: "...a program in C." ends a sentence far more often than
+// "J. Smith" starts a name.
 const NOT_A_SENTENCE_END =
-  /^(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|prof|sr|jr|st|inc|ltd|co|no|approx)\.$|^[a-z]\.$/i;
+  /^(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|prof|sr|jr|st|inc|ltd|co|no|approx)\.$/i;
 
 /**
  * Text kept to `max` characters. Cut after the last full sentence that fits,
