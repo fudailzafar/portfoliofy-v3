@@ -19,7 +19,7 @@ export function Footer({ className }: { className?: string }) {
             About
           </Link>
           <Link
-            href="/support/faq"
+            href="/faq"
             className="py-1 underline-offset-[3px] hover:underline"
           >
             FAQs
