@@ -30,7 +30,7 @@ const FAQ_JSON_LD = {
     ],
     [
       'Where can I get updates on Portfoliofy?',
-      'Follow @fudailzafar on Twitter or LinkedIn for updates.',
+      'Follow @fudailzafar on LinkedIn for updates.',
     ],
     [
       'I’d like to report a profile for inappropriate content or harassment, who can I reach out to?',
@@ -76,10 +76,7 @@ export default function FAQPage() {
             </h3>
             <p>
               Just me,{' '}
-              <Link
-                href="/fudailzafar"
-                className="underline underline-offset-2"
-              >
+              <Link href="/fudail" className="underline underline-offset-2">
                 Fudail
               </Link>
               .
@@ -122,15 +119,6 @@ export default function FAQPage() {
             </h3>
             <p>
               Follow{' '}
-              <a
-                href="https://twitter.com/fudailzafar"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-[3px]"
-              >
-                @fudailzafar
-              </a>{' '}
-              on Twitter or{' '}
               <a
                 href="https://linkedin.com/in/fudailzafar"
                 target="_blank"
