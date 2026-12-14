@@ -92,6 +92,7 @@ Tailwind's opacity modifier (`/20`) doesn't work on these variables. Use `color-
 - **Showcase strips:** the entry's year and title, then its media in a 320px-tall strip, 12px apart, that spans the full column and scrolls sideways.
 - **Post media:** single images run edge to edge at 540px and below, with captions inset 12px from 600px down. Several images form a horizontal strip, 320px tall and 12px apart, that scrolls sideways.
 - **Gallery tab:** a grid inside the 540px column of equal 4:5 tiles, each photo centre-cropped to fill: 2 columns up to 480px, 3 above, 12px gaps (as in the post media strip), 8px corners. No badges, counts or hover effects. A click opens the Lightbox, which shows the whole photo and the caption in a pill between Close and the count. Videos play there with sound; a speaker icon at the top right mutes them. Everywhere else they stay muted, looping, with no controls.
+- **Media links:** every photo and video has an address, `/gallery/<id>` or `/<section>/<title>/<id>` (the writing section is `articles`), on the profile's own host: under `/username`, or at the root of a subdomain or custom domain. Opening one in a Lightbox pushes its address; Back closes it; swiping replaces it. Only the id matters, and a stale section or title redirects to the current one. An unknown or hidden id redirects to the profile. A Copy link pill at the top left of the Lightbox copies the address on the profile's main host (the custom domain, else portfoliofy.site/username) and reads "Copied link" for two seconds.
 
 ## Motion
 

@@ -14,6 +14,7 @@ export function LiveResumeWrapper({
   applyTheme = false,
   username,
   initialTab,
+  profileUrl,
 }: {
   initialResume?: ResumeData | null;
   profilePicture?: string;
@@ -22,6 +23,7 @@ export function LiveResumeWrapper({
   applyTheme?: boolean;
   username: string;
   initialTab?: ProfileTab;
+  profileUrl?: string;
 }) {
   const storeResume = useResumeStore((state) => state.resume);
 
@@ -57,6 +59,7 @@ export function LiveResumeWrapper({
         username={username}
         isPersonalDomainView={applyTheme}
         initialTab={initialTab}
+        profileUrl={profileUrl}
       />
     </div>
   );
