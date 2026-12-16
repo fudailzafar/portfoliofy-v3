@@ -2,8 +2,7 @@ import crypto from 'crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { revalidateTag } from 'next/cache';
 import { after } from 'next/server';
-import { z as zod3 } from 'zod';
-import { z } from 'zod-v4';
+import { z } from 'zod';
 import {
   getResume,
   getUsernameById,
@@ -131,7 +130,7 @@ async function runWrite<T>(
     if (error instanceof EditError || error instanceof ResumeConflictError) {
       return errorResult(error.message);
     }
-    if (error instanceof zod3.ZodError) {
+    if (error instanceof z.ZodError) {
       return errorResult(`Not saved. ${formatIssues(error)}`);
     }
     console.error('Error in MCP write tool:', error);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { GoogleGenAI } from '@google/genai';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { ResumeDataSchema } from '@/lib/resume';
 import { checkRateLimit } from '@/lib/server/rateLimit';
 import {
@@ -14,7 +14,10 @@ import {
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-const RESUME_JSON_SCHEMA = zodToJsonSchema(ResumeDataSchema, 'ResumeData');
+const RESUME_JSON_SCHEMA = z.toJSONSchema(ResumeDataSchema, {
+  io: 'input',
+  reused: 'ref',
+});
 
 // Google retires models without much warning (2.5 Flash now 404s for new API
 // keys), so the model can be changed with GEMINI_MODEL in Vercel, no deploy.

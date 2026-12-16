@@ -18,7 +18,7 @@ const RESUME_SAVE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 export type GetResumeResponse = { resume?: Resume } | { error: string };
 export type PostResumeResponse =
   | { success: true; version: number }
-  | { error: string; details?: z.ZodError['errors'] };
+  | { error: string; details?: z.ZodError['issues'] };
 
 export async function GET(): Promise<NextResponse<GetResumeResponse>> {
   try {
@@ -88,7 +88,7 @@ export async function POST(
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid data format', details: error.errors },
+        { error: 'Invalid data format', details: error.issues },
         { status: 400 },
       );
     }

@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod-v4';
+import { z } from 'zod';
 import type { AttachmentSchemaType } from '@/lib/resume';
 import {
   getPageViewSeries,

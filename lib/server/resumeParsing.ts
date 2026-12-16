@@ -4,7 +4,7 @@
 // can't drift) and long or scanned PDFs are left to Gemini.
 
 import { extractText, getDocumentProxy } from 'unpdf';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { ResumeDataSchema } from '@/lib/resume';
 
 /** Below this the PDF is probably scanned (an image), so Gemini reads it. */
@@ -37,7 +37,6 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
 // ── A short outline of the schema ───────────────────────────────────────────
 
 type JsonSchema = {
-  $ref?: string;
   type?: string | string[];
   properties?: Record<string, JsonSchema>;
   items?: JsonSchema;
@@ -48,6 +47,7 @@ type JsonSchema = {
 
 // Parts of a resume that come from the text vs. ones the app fills in.
 const NOT_IN_A_RESUME = new Set([
+  'gallery',
   'pages',
   'preferences',
   'sectionOrder',
@@ -60,18 +60,10 @@ const FILLED_IN_BY_APP = new Set([
   'collaborators',
 ]);
 
-function outline(
-  schema: JsonSchema,
-  defs: Record<string, JsonSchema>,
-  depth = 0,
-): unknown {
-  if (schema.$ref) {
-    const target = defs[schema.$ref.split('/').pop() ?? ''];
-    return target ? outline(target, defs, depth) : 'string';
-  }
+function outline(schema: JsonSchema, depth = 0): unknown {
   if (schema.anyOf) {
     const real = schema.anyOf.find((s) => s.type !== 'null');
-    return real ? outline(real, defs, depth) : 'string';
+    return real ? outline(real, depth) : 'string';
   }
   if (schema.enum) return schema.enum.join('|');
   switch (schema.type) {
@@ -80,12 +72,12 @@ function outline(
       for (const [key, value] of Object.entries(schema.properties ?? {})) {
         if (depth === 0 && NOT_IN_A_RESUME.has(key)) continue;
         if (FILLED_IN_BY_APP.has(key)) continue;
-        out[key] = outline(value, defs, depth + 1);
+        out[key] = outline(value, depth + 1);
       }
       return out;
     }
     case 'array':
-      return [schema.items ? outline(schema.items, defs, depth + 1) : 'string'];
+      return [schema.items ? outline(schema.items, depth + 1) : 'string'];
     case 'boolean':
       return 'boolean';
     case 'number':
@@ -103,11 +95,9 @@ let cachedOutline: string | null = null;
 
 export function resumeOutline(): string {
   if (cachedOutline) return cachedOutline;
-  const json = zodToJsonSchema(ResumeDataSchema, 'ResumeData') as {
-    definitions?: Record<string, JsonSchema>;
-  };
-  const defs = json.definitions ?? {};
-  cachedOutline = JSON.stringify(outline(defs.ResumeData, defs));
+  // `input` keeps fields with defaults optional, as the AI may leave them out.
+  const json = z.toJSONSchema(ResumeDataSchema, { io: 'input' }) as JsonSchema;
+  cachedOutline = JSON.stringify(outline(json));
   return cachedOutline;
 }
 

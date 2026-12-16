@@ -38,26 +38,17 @@ export type ItemSection = (typeof ITEM_SECTIONS)[number];
 // collaborators hold references to other records.
 const PROTECTED_ITEM_FIELDS = ['id', 'attachments', 'collaborators'];
 
-function itemSchema(section: ItemSection): z.ZodTypeAny {
-  let schema: z.ZodTypeAny = ResumeDataSchema.shape[section];
-  while (
-    schema instanceof z.ZodDefault ||
-    schema instanceof z.ZodOptional ||
-    schema instanceof z.ZodEffects
-  ) {
-    schema =
-      schema instanceof z.ZodEffects
-        ? schema.innerType()
-        : schema._def.innerType;
+function itemSchema(section: ItemSection): z.ZodType {
+  let schema: z.ZodType = ResumeDataSchema.shape[section];
+  while (schema instanceof z.ZodDefault || schema instanceof z.ZodOptional) {
+    schema = schema.unwrap() as z.ZodType;
   }
-  return (schema as z.ZodArray<z.ZodTypeAny>).element;
+  return (schema as z.ZodArray<z.ZodType>).element;
 }
 
 /** Field names for a section's items, for tool descriptions. */
 export function itemFieldNames(section: ItemSection): string[] {
-  let schema = itemSchema(section);
-  if (schema instanceof z.ZodEffects) schema = schema.innerType();
-  return Object.keys((schema as z.AnyZodObject).shape).filter(
+  return Object.keys((itemSchema(section) as z.ZodObject).shape).filter(
     (field) => !PROTECTED_ITEM_FIELDS.includes(field),
   );
 }

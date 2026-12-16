@@ -83,9 +83,7 @@
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "unpdf": "1.7.0",
-    "zod": "^3.25.28",
-    "zod-to-json-schema": "^3.25.2",
-    "zod-v4": "npm:zod@^4.2.0",
+    "zod": "^4.6.7",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
