@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { useDebounce } from 'use-debounce';
+import { useDebounce } from '@/hooks/useDebounce';
 import { CollaboratorSchemaType } from '@/lib/resume';
 
 export function useCollaboratorSearch(query: string) {
-  const [debouncedQuery] = useDebounce(query.trim(), 300);
+  const debouncedQuery = useDebounce(query.trim(), 300);
 
   return useQuery({
     queryKey: ['collaborator-search', debouncedQuery],

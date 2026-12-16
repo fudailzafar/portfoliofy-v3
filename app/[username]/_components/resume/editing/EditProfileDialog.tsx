@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
-import { useDebounce } from 'use-debounce';
+import { useDebounce } from '@/hooks/useDebounce';
 import {
   Dialog,
   DialogContent,
@@ -192,7 +192,7 @@ export function EditProfileDialog({
   const resumeWebsite = useResumeStore.getState().resume?.header?.website ?? '';
   const isValidSiteUrl = isValidWebsite(resumeWebsite);
 
-  const [debouncedUname] = useDebounce(uname, 500);
+  const debouncedUname = useDebounce(uname, 500);
 
   // Username availability debounce — lives here only; GeneralTab renders the input
   useEffect(() => {

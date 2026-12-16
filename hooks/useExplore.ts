@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useDebounce } from 'use-debounce';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export type ExploreUser = {
   username: string;
@@ -19,7 +19,7 @@ export type ExploreSort = 'activity' | 'new' | 'a-z';
 
 export function useExplore(query: string, sort: ExploreSort) {
   // Debounce the query to avoid spamming the API while typing
-  const [debouncedQuery] = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query, 300);
 
   return useInfiniteQuery({
     queryKey: ['explore', debouncedQuery, sort],
