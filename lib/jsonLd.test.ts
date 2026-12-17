@@ -329,3 +329,26 @@ describe('person id and post breadcrumbs', () => {
     ]);
   });
 });
+
+describe('primaryImageOfPage', () => {
+  const build = (design?: Partial<ResumeDataSchemaType['design']>) =>
+    buildProfileJsonLd({
+      resume: resume({ design: design as ResumeDataSchemaType['design'] }),
+      url: 'https://example.com/ada',
+      image: 'https://cdn.example.com/ada.jpg',
+    }) as Record<string, any>;
+
+  it('is the profile picture', () => {
+    expect(build().primaryImageOfPage).toEqual({
+      '@type': 'ImageObject',
+      contentUrl: 'https://cdn.example.com/ada.jpg',
+      url: 'https://cdn.example.com/ada.jpg',
+    });
+  });
+
+  it('is left out when the profile hides the picture', () => {
+    expect(
+      build({ hideSocialFeatures: true }).primaryImageOfPage,
+    ).toBeUndefined();
+  });
+});

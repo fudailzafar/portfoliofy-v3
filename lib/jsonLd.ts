@@ -183,6 +183,16 @@ export function buildProfileJsonLd({
       !isNaN(created.getTime()) && { dateCreated: created.toISOString() }),
     ...(modified &&
       !isNaN(modified.getTime()) && { dateModified: modified.toISOString() }),
+    // Tells search engines which picture to show for the page. Only when the
+    // profile actually displays it.
+    ...(person.image &&
+      !resume.design?.hideSocialFeatures && {
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          contentUrl: person.image,
+          url: person.image,
+        },
+      }),
     mainEntity: person,
     ...(works.length > 0 && { hasPart: works }),
   };
