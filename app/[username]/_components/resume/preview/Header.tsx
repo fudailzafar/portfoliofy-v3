@@ -2,7 +2,6 @@
 
 import { StatusText } from '@/components/composite/StatusText';
 import { useState } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AvatarPlaceholderIcon } from '@/components/composite/AvatarPlaceholderIcon';
 import { ResumeDataSchemaType } from '@/lib/resume';
 import { UserProfile } from '@/lib/server/cachedFunctions';
@@ -47,6 +46,37 @@ function getRelativeTime(dateInput: Date | string | null | undefined): string {
   return rtf.format(-diffInYears, 'year');
 }
 
+// A plain <img>, so the picture is in the server's HTML for search engines.
+// Radix's AvatarImage only adds it once it has loaded in the browser.
+function ProfilePicture({ src, name }: { src?: string; name: string }) {
+  const [failedSrc, setFailedSrc] = useState<string>();
+
+  return (
+    <span
+      className="flex size-[92px] shrink-0 overflow-hidden rounded-full"
+      aria-hidden="true"
+    >
+      {src && src !== failedSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          // An image can fail before React is listening for the error.
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth === 0) setFailedSrc(src);
+          }}
+          src={src}
+          alt={`${name}'s profile picture`}
+          onError={() => setFailedSrc(src)}
+          className="aspect-square h-full w-full object-cover"
+        />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center bg-theme-bg">
+          <AvatarPlaceholderIcon className="text-theme-border" />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Header({
   header,
   picture,
@@ -72,15 +102,7 @@ export function Header({
       <header className="flex items-center gap-4">
         {!hideSocialFeatures && (
           <div className="relative">
-            <Avatar className="size-[92px] shrink-0" aria-hidden="true">
-              <AvatarImage
-                src={picture}
-                alt={`${header.name}'s profile picture`}
-              />
-              <AvatarFallback className="bg-theme-bg">
-                <AvatarPlaceholderIcon className="text-theme-border" />
-              </AvatarFallback>
-            </Avatar>
+            <ProfilePicture src={picture} name={header.name} />
 
             {isOwner && (
               <TooltipProvider>
