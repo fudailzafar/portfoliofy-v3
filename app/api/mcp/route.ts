@@ -1,6 +1,7 @@
 import { createMcpHandler, getPublicOrigin, withMcpAuth } from 'mcp-handler';
 import { NextResponse } from 'next/server';
 import { registerReadTools } from '@/lib/server/mcp/readTools';
+import { MCP_SERVER_OPTIONS } from '@/lib/server/mcp/serverOptions';
 import { registerWriteTools } from '@/lib/server/mcp/writeTools';
 import { MCP_PATH, verifyAccessToken } from '@/lib/server/oauth';
 import { checkRateLimit } from '@/lib/server/rateLimit';
@@ -8,13 +9,10 @@ import { checkRateLimit } from '@/lib/server/rateLimit';
 const MCP_MAX_REQUESTS = 120;
 const MCP_WINDOW_MS = 60 * 1000;
 
-const handler = createMcpHandler(
-  (server) => {
-    registerReadTools(server);
-    registerWriteTools(server);
-  },
-  { serverInfo: { name: 'portfoliofy', version: '1.0.0' } },
-);
+const handler = createMcpHandler((server) => {
+  registerReadTools(server);
+  registerWriteTools(server);
+}, MCP_SERVER_OPTIONS);
 
 async function rateLimited(req: Request): Promise<Response> {
   const { userId } = req.auth?.extra as { userId: string };
