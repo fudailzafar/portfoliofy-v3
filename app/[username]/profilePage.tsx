@@ -172,6 +172,8 @@ export async function ProfileTabPage({
 
   const isPersonalDomainView = username.includes('.') || isSubdomainView;
   const isOwner = userId === user_id && !isPersonalDomainView;
+  // The owner's theme and font are for their own domain, not portfoliofy.site.
+  const applyTheme = classifyHost(headersList.get('host')).kind !== 'main';
   // Locked pages reach visitors as stubs; only the owner gets their content.
   const ownerResume = toOwnerResume(resume.resumeData);
 
@@ -199,7 +201,7 @@ export async function ProfileTabPage({
               profilePicture={profilePicture}
               isOwner={true}
               userProfile={userProfile || undefined}
-              applyTheme={isPersonalDomainView}
+              applyTheme={applyTheme}
               username={username}
               initialTab={initialTab}
               profileUrl={canonicalUrl}
@@ -207,7 +209,7 @@ export async function ProfileTabPage({
           ) : (
             <div
               className={`flex flex-1 flex-col bg-theme-bg ${
-                isPersonalDomainView
+                applyTheme
                   ? `${
                       resume?.resumeData?.design?.typography === 'serif'
                         ? 'font-serif'

@@ -9,6 +9,7 @@ import {
 } from '@/lib/resume';
 import { getOptimizedImageUrl } from '@/lib/utils';
 import { classifyHost } from '@/lib/site';
+import { getSiteLook } from '@/lib/siteLook';
 import { postPath } from '@/lib/seo';
 import type { PostBodyProps } from './PostBody';
 
@@ -44,14 +45,12 @@ export async function isPageLocked(
   return session?.user?.id !== ownerId;
 }
 
-export function postRootClassName(design: ResumeDataSchemaType['design']) {
-  const font =
-    design?.typography === 'serif'
-      ? 'font-serif'
-      : design?.typography === 'mono'
-        ? 'font-mono'
-        : 'font-sans';
-  return `flex min-h-screen flex-col bg-theme-bg ${font} typography-${design?.typography || 'sans'} theme-${design?.theme || 'default'}`;
+export function postRootClassName(
+  host: string | null,
+  design: ResumeDataSchemaType['design'],
+) {
+  const { theme, typography } = getSiteLook(host, design);
+  return `flex min-h-screen flex-col bg-theme-bg font-${typography} typography-${typography} theme-${theme || 'default'}`;
 }
 
 export async function getPostViewProps(

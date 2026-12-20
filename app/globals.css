@@ -269,6 +269,48 @@
   --theme-accent: #4c3e51;
 }
 
+/* On a subdomain or custom domain the root layout puts the owner's theme on
+   <html>, so the whole site takes it: page, overscroll area, pop-ups, password
+   screen and 404. Screen only, so print stays dark on white. */
+@media screen {
+  html:is(
+    .theme-brutalist,
+    .theme-swiss,
+    .theme-klein,
+    .theme-red,
+    .theme-green,
+    .theme-blue,
+    .theme-albers
+  ) {
+    --surface-1: var(--theme-bg);
+    --surface-2: var(--theme-wash);
+    --surface-3: var(--theme-wash);
+    --surface-card: var(--theme-bg);
+    --content-primary: var(--theme-primary);
+    --content-secondary: var(--theme-secondary);
+    --content-muted: var(--theme-muted);
+    --border-subtle: var(--theme-border);
+    --border-strong: var(--theme-border);
+    --action-primary: var(--theme-primary);
+    --action-primary-hover: var(--theme-secondary);
+    --action-foreground: var(--theme-bg);
+    color-scheme: light;
+  }
+
+  html:is(.theme-swiss, .theme-klein) {
+    color-scheme: dark;
+  }
+}
+
+/* Their font, everywhere the body font would be used. */
+html[data-site-font='serif'] {
+  --font-body: var(--font-serif-display);
+}
+
+html[data-site-font='mono'] {
+  --font-body: var(--font-code);
+}
+
 /* Code in posts. Default light and dark use Material palettes; the coloured
    themes tint code with their own wash and keep it monochrome, since the
    Material colours are unreadable on backgrounds like Swiss or Klein. The

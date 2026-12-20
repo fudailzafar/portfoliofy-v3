@@ -11,7 +11,10 @@ import { ClientLayoutWrapper } from '@/components/layout/ClientLayoutWrapper';
 import { SessionProviderWrapper } from '@/components/providers/SessionProviderWrapper';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { ThemeColorSync } from '@/components/providers/ThemeColorSync';
+import { headers } from 'next/headers';
 import { SITE_URL, classifyHost } from '@/lib/site';
+import { THEME_BACKGROUNDS, getSiteLook } from '@/lib/siteLook';
+import { getUserData } from './[username]/utils';
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/pageMetadata';
 
 // 600 is only for emphasis inside the landing-page search tile
@@ -74,13 +77,31 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#222222' },
-  ],
-  colorScheme: 'light dark',
-};
+// Set on a subdomain or custom domain only, where the owner's look applies.
+async function getRequestLook() {
+  const host = (await headers()).get('host');
+  const site = classifyHost(host);
+  if (site.kind === 'main') return getSiteLook(host, undefined);
+
+  const { resume } = await getUserData(
+    site.kind === 'subdomain' ? site.username : site.hostname,
+  );
+  return getSiteLook(host, resume?.resumeData?.design);
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await getRequestLook();
+
+  return {
+    themeColor: theme
+      ? THEME_BACKGROUNDS[theme]
+      : [
+          { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+          { media: '(prefers-color-scheme: dark)', color: '#222222' },
+        ],
+    colorScheme: theme ? 'only light' : 'light dark',
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -89,16 +110,18 @@ export default async function RootLayout({
 }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID || 'G-B99MN9ZMBL';
 
-  const headersList = await require('next/headers').headers();
+  const headersList = await headers();
   // A user's own subdomain or custom domain renders without the app chrome.
   const isCustomDomain = classifyHost(headersList.get('host')).kind !== 'main';
+  const { theme, typography } = await getRequestLook();
 
   return (
     <SessionProviderWrapper>
       <ReactQueryClientProvider>
         <html
           lang="en"
-          className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable}`}
+          className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable}${theme ? ` theme-${theme}` : ''}`}
+          data-site-font={typography === 'sans' ? undefined : typography}
         >
           <head>
             {/* Registered in the HTML so install checks find it before React loads. */}
@@ -119,7 +142,13 @@ export default async function RootLayout({
             </Script>
           </head>
           <body className="flex min-h-screen flex-col font-sans antialiased">
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            {/* A custom theme looks the same whatever the visitor's setting. */}
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              forcedTheme={theme ? 'light' : undefined}
+            >
               <ThemeColorSync />
               <main className="flex flex-1 flex-col">
                 {isCustomDomain ? (

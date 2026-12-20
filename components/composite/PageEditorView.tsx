@@ -164,7 +164,6 @@ export function PageEditorView({
     usePagePersistence();
   const resume = useResumeStore((state) => state.resume);
   const setEditingPage = useResumeStore((state) => state.setEditingPage);
-  const design = resume?.design;
 
   // Resets fields and the dirty baseline to the open page. Discard must also
   // reset the Tiptap editor itself.
@@ -633,14 +632,8 @@ export function PageEditorView({
             </div>
             <div
               className={cn(
-                'flex-1 overflow-y-auto bg-theme-bg px-6 py-12',
-                design?.typography === 'serif'
-                  ? 'font-serif'
-                  : design?.typography === 'mono'
-                    ? 'font-mono'
-                    : 'font-sans',
-                `typography-${design?.typography || 'sans'}`,
-                `theme-${design?.theme || 'default'}`,
+                // The editor is on portfoliofy.site, so only light or dark.
+                'theme-default typography-sans flex-1 overflow-y-auto bg-theme-bg px-6 py-12 font-sans',
               )}
             >
               <div className="mx-auto w-full max-w-[540px]">

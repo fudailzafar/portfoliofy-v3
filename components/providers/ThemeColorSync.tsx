@@ -20,12 +20,13 @@ const TAG_ID = 'theme-color-override';
  * choice is set. With "System" the tag is removed and the OS-driven ones apply.
  */
 export function ThemeColorSync() {
-  const { theme } = useTheme();
+  const { theme, forcedTheme } = useTheme();
 
   useEffect(() => {
     const existing = document.getElementById(TAG_ID);
 
-    if (theme !== 'light' && theme !== 'dark') {
+    // A forced theme means the owner's own colour is already in the page.
+    if (forcedTheme || (theme !== 'light' && theme !== 'dark')) {
       existing?.remove();
       return;
     }
@@ -40,7 +41,7 @@ export function ThemeColorSync() {
     tag.name = 'theme-color';
     tag.content = color;
     document.head.prepend(tag);
-  }, [theme]);
+  }, [theme, forcedTheme]);
 
   return null;
 }

@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { Metadata } from 'next';
@@ -128,7 +129,10 @@ export default async function PageDetail({
   if (!resolved) notFound();
 
   const { user_id, page, resumeData } = resolved;
-  const rootClassName = postRootClassName(resumeData.design);
+  const rootClassName = postRootClassName(
+    (await headers()).get('host'),
+    resumeData.design,
+  );
   const view = await getPostViewProps(username, resolved);
 
   if (await isPageLocked(page, user_id)) {
