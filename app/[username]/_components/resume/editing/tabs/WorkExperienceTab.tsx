@@ -1,29 +1,18 @@
 import { useMemo } from 'react';
-import { isReversedRange } from '@/lib/validation/dates';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
+import { isReversedRange } from '@/lib/validation/dates';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import dynamic from 'next/dynamic';
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-import { BriefcaseIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearRangeFields,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { BriefcaseIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 const isWorkValid = (item: any) =>
@@ -115,154 +104,56 @@ export function WorkExperienceTab({
           })}
         </>
       )}
-      renderForm={() =>
-        currentWork ? (
+      renderForm={() => {
+        if (!currentWork) return null;
+        const fields = bindFields(currentWork, setCurrentWork);
+        return (
           <>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">From*</Label>
-                <Select
-                  value={currentWork.start || ''}
-                  onValueChange={(val) =>
-                    setCurrentWork({ ...currentWork, start: val })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">To*</Label>
-                <Select
-                  value={currentWork.end || ''}
-                  onValueChange={(val) =>
-                    setCurrentWork({ ...currentWork, end: val })
-                  }
-                >
-                  <SelectTrigger
-                    className={
-                      isReversedRange(currentWork.start, currentWork.end)
-                        ? 'border-red-500'
-                        : ''
-                    }
-                  >
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Now">Now</SelectItem>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {isReversedRange(currentWork.start, currentWork.end) && (
-                  <p className="text-xs text-red-500">
-                    End year can&apos;t be earlier than the start year.
-                  </p>
-                )}
-              </div>
-            </div>
+            <YearRangeFields
+              fields={fields}
+              years={years}
+              startName="start"
+              endName="end"
+            />
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title"
-                value={currentWork.title}
-                onChange={(e) =>
-                  setCurrentWork({
-                    ...currentWork,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="Architect, painter, etc"
               />
-              <FormInput
-                id="company"
+              <TextField
+                fields={fields}
+                name="company"
                 label="Company*"
-                value={currentWork.company}
-                onChange={(e) =>
-                  setCurrentWork({
-                    ...currentWork,
-                    company: e.target.value,
-                  })
-                }
                 placeholder="Acme inc."
               />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="location"
+              <TextField
+                fields={fields}
+                name="location"
                 label="Location"
-                value={currentWork.location || ''}
-                onChange={(e) =>
-                  setCurrentWork({
-                    ...currentWork,
-                    location: e.target.value,
-                  })
-                }
                 placeholder="Where was it"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="URL"
-                value={currentWork.link || ''}
-                onChange={(e) =>
-                  setCurrentWork({
-                    ...currentWork,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <CollaboratorsField
-              label="Coworkers"
-              value={currentWork.collaborators || []}
-              onChange={(val) =>
-                setCurrentWork({
-                  ...currentWork,
-                  collaborators: val,
-                })
-              }
-            />
+            <CollaboratorsInput fields={fields} label="Coworkers" />
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentWork.description || ''}
-                onChange={(val) =>
-                  setCurrentWork({ ...currentWork, description: val })
-                }
-              />
-            </div>
+            <DescriptionField fields={fields} className="space-y-2 pt-2" />
 
-            <SectionAttachments
-              attachments={currentWork.attachments || []}
-              onChange={(val) =>
-                setCurrentWork({
-                  ...currentWork,
-                  attachments: val,
-                })
-              }
-            />
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

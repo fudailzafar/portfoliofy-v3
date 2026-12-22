@@ -2,30 +2,17 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import { PaletteIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { PaletteIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
-import dynamic from 'next/dynamic';
-
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-
 const isExhibitionValid = (item: any) => !!item?.title && !!item?.year;
 
 export function ExhibitionsTab({
@@ -120,122 +107,51 @@ export function ExhibitionsTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentExhibition ? (
+      renderForm={() => {
+        if (!currentExhibition) return null;
+        const fields = bindFields(currentExhibition, setCurrentExhibition);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Exhibition title*"
-                value={currentExhibition.title}
-                onChange={(e) =>
-                  setCurrentExhibition({
-                    ...currentExhibition,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My great show"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentExhibition.year}
-                  onValueChange={(val) =>
-                    setCurrentExhibition({
-                      ...currentExhibition,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="organization"
+              <TextField
+                fields={fields}
+                name="organization"
                 label="Organization"
-                value={currentExhibition.organization || ''}
-                onChange={(e) =>
-                  setCurrentExhibition({
-                    ...currentExhibition,
-                    organization: e.target.value,
-                  })
-                }
                 placeholder="The Vancouver Art Gallery"
               />
-              <FormInput
-                id="location"
+              <TextField
+                fields={fields}
+                name="location"
                 label="Location"
-                value={currentExhibition.location || ''}
-                onChange={(e) =>
-                  setCurrentExhibition({
-                    ...currentExhibition,
-                    location: e.target.value,
-                  })
-                }
                 placeholder="City or country"
               />
             </div>
 
-            <FormInput
-              id="link"
+            <TextField
+              fields={fields}
+              name="link"
               label="URL"
-              value={currentExhibition.link || ''}
-              onChange={(e) =>
-                setCurrentExhibition({
-                  ...currentExhibition,
-                  link: e.target.value,
-                })
-              }
               placeholder="https://example.com"
             />
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentExhibition.collaborators || []}
-              onChange={(val) =>
-                setCurrentExhibition({
-                  ...currentExhibition,
-                  collaborators: val,
-                })
-              }
-            />
-            <div className="space-y-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentExhibition.description || ''}
-                onChange={(val) =>
-                  setCurrentExhibition({
-                    ...currentExhibition,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <SectionAttachments
-              attachments={currentExhibition.attachments || []}
-              onChange={(val) =>
-                setCurrentExhibition({
-                  ...currentExhibition,
-                  attachments: val,
-                })
-              }
-            />
+
+            <CollaboratorsInput fields={fields} />
+
+            <DescriptionField fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

@@ -3,27 +3,16 @@ import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { useResumeStore } from '@/store/useResumeStore';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import dynamic from 'next/dynamic';
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-import { FolderSimpleIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { FolderSimpleIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 const isProjectValid = (item: any) => !!item?.title && !!item?.year;
@@ -122,111 +111,44 @@ export function ProjectsTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentProject ? (
+      renderForm={() => {
+        if (!currentProject) return null;
+        const fields = bindFields(currentProject, setCurrentProject);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title*"
-                value={currentProject.title}
-                onChange={(e) =>
-                  setCurrentProject({
-                    ...currentProject,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My Great Project"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentProject.year}
-                  onValueChange={(val) =>
-                    setCurrentProject({
-                      ...currentProject,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {['Ongoing', ...years].map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} includeOngoing />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="company"
+              <TextField
+                fields={fields}
+                name="company"
                 label="Company or client"
-                value={currentProject.company || ''}
-                onChange={(e) =>
-                  setCurrentProject({
-                    ...currentProject,
-                    company: e.target.value,
-                  })
-                }
                 placeholder="Acme inc."
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="Link to project"
-                value={currentProject.link || ''}
-                onChange={(e) =>
-                  setCurrentProject({
-                    ...currentProject,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentProject.collaborators || []}
-              onChange={(val) =>
-                setCurrentProject({
-                  ...currentProject,
-                  collaborators: val,
-                })
-              }
-            />
+            <CollaboratorsInput fields={fields} />
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentProject.description || ''}
-                onChange={(val) =>
-                  setCurrentProject({
-                    ...currentProject,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <SectionAttachments
-              attachments={currentProject.attachments || []}
-              onChange={(val) =>
-                setCurrentProject({
-                  ...currentProject,
-                  attachments: val,
-                })
-              }
-            />
+            <DescriptionField fields={fields} className="space-y-2 pt-2" />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

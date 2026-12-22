@@ -2,27 +2,16 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import dynamic from 'next/dynamic';
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-import { FolderSimpleIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { FolderSimpleIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 const isFeatureValid = (item: any) => !!item?.title && !!item?.year;
@@ -108,110 +97,44 @@ export function FeaturesTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentFeature ? (
+      renderForm={() => {
+        if (!currentFeature) return null;
+        const fields = bindFields(currentFeature, setCurrentFeature);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Thing done*"
-                value={currentFeature.title}
-                onChange={(e) =>
-                  setCurrentFeature({
-                    ...currentFeature,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My great feature"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentFeature.year}
-                  onValueChange={(val) =>
-                    setCurrentFeature({
-                      ...currentFeature,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {['Ongoing', ...years].map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} includeOngoing />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="location"
+              <TextField
+                fields={fields}
+                name="location"
                 label="Where"
-                value={currentFeature.location || ''}
-                onChange={(e) =>
-                  setCurrentFeature({
-                    ...currentFeature,
-                    location: e.target.value,
-                  })
-                }
                 placeholder="The Verge"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="Link to feature"
-                value={currentFeature.link || ''}
-                onChange={(e) =>
-                  setCurrentFeature({
-                    ...currentFeature,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentFeature.description || ''}
-                onChange={(val) =>
-                  setCurrentFeature({
-                    ...currentFeature,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentFeature.collaborators || []}
-              onChange={(val) =>
-                setCurrentFeature({
-                  ...currentFeature,
-                  collaborators: val,
-                })
-              }
-            />
-            <SectionAttachments
-              attachments={currentFeature.attachments || []}
-              onChange={(val) =>
-                setCurrentFeature({
-                  ...currentFeature,
-                  attachments: val,
-                })
-              }
-            />
+            <DescriptionField fields={fields} className="space-y-2 pt-2" />
+
+            <CollaboratorsInput fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

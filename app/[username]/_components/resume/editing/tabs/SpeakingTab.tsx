@@ -2,30 +2,17 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import { MicrophoneIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { MicrophoneIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
-import dynamic from 'next/dynamic';
-
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-
 const isSpeakingValid = (item: any) => !!item?.title && !!item?.year;
 
 export function SpeakingTab({
@@ -113,122 +100,51 @@ export function SpeakingTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentSpeaking ? (
+      renderForm={() => {
+        if (!currentSpeaking) return null;
+        const fields = bindFields(currentSpeaking, setCurrentSpeaking);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Talk title*"
-                value={currentSpeaking.title}
-                onChange={(e) =>
-                  setCurrentSpeaking({
-                    ...currentSpeaking,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My great talk"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentSpeaking.year}
-                  onValueChange={(val) =>
-                    setCurrentSpeaking({
-                      ...currentSpeaking,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="organization"
+              <TextField
+                fields={fields}
+                name="organization"
                 label="Event"
-                value={currentSpeaking.organization || ''}
-                onChange={(e) =>
-                  setCurrentSpeaking({
-                    ...currentSpeaking,
-                    organization: e.target.value,
-                  })
-                }
                 placeholder="SXSW"
               />
-              <FormInput
-                id="location"
+              <TextField
+                fields={fields}
+                name="location"
                 label="Location"
-                value={currentSpeaking.location || ''}
-                onChange={(e) =>
-                  setCurrentSpeaking({
-                    ...currentSpeaking,
-                    location: e.target.value,
-                  })
-                }
                 placeholder="City or country"
               />
             </div>
 
-            <FormInput
-              id="link"
+            <TextField
+              fields={fields}
+              name="link"
               label="URL"
-              value={currentSpeaking.link || ''}
-              onChange={(e) =>
-                setCurrentSpeaking({
-                  ...currentSpeaking,
-                  link: e.target.value,
-                })
-              }
               placeholder="https://example.com"
             />
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentSpeaking.collaborators || []}
-              onChange={(val) =>
-                setCurrentSpeaking({
-                  ...currentSpeaking,
-                  collaborators: val,
-                })
-              }
-            />
-            <div className="space-y-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentSpeaking.description || ''}
-                onChange={(val) =>
-                  setCurrentSpeaking({
-                    ...currentSpeaking,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <SectionAttachments
-              attachments={currentSpeaking.attachments || []}
-              onChange={(val) =>
-                setCurrentSpeaking({
-                  ...currentSpeaking,
-                  attachments: val,
-                })
-              }
-            />
+
+            <CollaboratorsInput fields={fields} />
+
+            <DescriptionField fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

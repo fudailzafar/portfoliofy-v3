@@ -2,27 +2,16 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import dynamic from 'next/dynamic';
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-import { CertificateIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { CertificateIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 const isCertificationValid = (item: any) =>
@@ -115,109 +104,47 @@ export function CertificationsTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentCertification ? (
+      renderForm={() => {
+        if (!currentCertification) return null;
+        const fields = bindFields(
+          currentCertification,
+          setCurrentCertification,
+        );
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title*"
-                value={currentCertification.title}
-                onChange={(e) =>
-                  setCurrentCertification({
-                    ...currentCertification,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My certification"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentCertification.year}
-                  onValueChange={(val) =>
-                    setCurrentCertification({
-                      ...currentCertification,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} />
             </div>
+
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="issuer"
+              <TextField
+                fields={fields}
+                name="issuer"
                 label="Issuer*"
-                value={currentCertification.issuer || ''}
-                onChange={(e) =>
-                  setCurrentCertification({
-                    ...currentCertification,
-                    issuer: e.target.value,
-                  })
-                }
                 placeholder="Issuing organization"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="Link to certification"
-                value={currentCertification.link || ''}
-                onChange={(e) =>
-                  setCurrentCertification({
-                    ...currentCertification,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentCertification.description || ''}
-                onChange={(val) =>
-                  setCurrentCertification({
-                    ...currentCertification,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentCertification.collaborators || []}
-              onChange={(val) =>
-                setCurrentCertification({
-                  ...currentCertification,
-                  collaborators: val,
-                })
-              }
-            />
-            <SectionAttachments
-              attachments={currentCertification.attachments || []}
-              onChange={(val) =>
-                setCurrentCertification({
-                  ...currentCertification,
-                  attachments: val,
-                })
-              }
-            />
+            <DescriptionField fields={fields} className="space-y-2 pt-2" />
+
+            <CollaboratorsInput fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

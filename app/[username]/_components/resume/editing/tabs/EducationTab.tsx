@@ -1,34 +1,21 @@
 'use client';
 
 import { useMemo } from 'react';
-import { isReversedRange } from '@/lib/validation/dates';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
+import { isReversedRange } from '@/lib/validation/dates';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import { GraduationCapIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearRangeFields,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { GraduationCapIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
-import dynamic from 'next/dynamic';
-
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-
 const isEducationValid = (item: any) =>
   !!item?.school &&
   !!item?.start &&
@@ -118,147 +105,56 @@ export function EducationTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentEdu ? (
+      renderForm={() => {
+        if (!currentEdu) return null;
+        const fields = bindFields(currentEdu, setCurrentEdu);
+        return (
           <>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">From*</Label>
-                <Select
-                  value={currentEdu.start || ''}
-                  onValueChange={(val) =>
-                    setCurrentEdu({
-                      ...currentEdu,
-                      start: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">To*</Label>
-                <Select
-                  value={currentEdu.end || ''}
-                  onValueChange={(val) =>
-                    setCurrentEdu({ ...currentEdu, end: val })
-                  }
-                >
-                  <SelectTrigger
-                    className={
-                      isReversedRange(currentEdu.start, currentEdu.end)
-                        ? 'border-red-500'
-                        : ''
-                    }
-                  >
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Now">Now</SelectItem>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {isReversedRange(currentEdu.start, currentEdu.end) && (
-                  <p className="text-xs text-red-500">
-                    End year can&apos;t be earlier than the start year.
-                  </p>
-                )}
-              </div>
-            </div>
+            <YearRangeFields
+              fields={fields}
+              years={years}
+              startName="start"
+              endName="end"
+            />
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="degree"
+              <TextField
+                fields={fields}
+                name="degree"
                 label="Degree or certification"
-                value={currentEdu.degree}
-                onChange={(e) =>
-                  setCurrentEdu({ ...currentEdu, degree: e.target.value })
-                }
                 placeholder="Bachelor of Design"
               />
-              <FormInput
-                id="school"
+              <TextField
+                fields={fields}
+                name="school"
                 label="School or institution*"
-                value={currentEdu.school}
-                onChange={(e) =>
-                  setCurrentEdu({ ...currentEdu, school: e.target.value })
-                }
                 placeholder="Emily Carr University"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="location"
+              <TextField
+                fields={fields}
+                name="location"
                 label="Location"
-                value={currentEdu.location || ''}
-                onChange={(e) =>
-                  setCurrentEdu({ ...currentEdu, location: e.target.value })
-                }
                 placeholder="Where was it"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="URL"
-                value={currentEdu.link || ''}
-                onChange={(e) =>
-                  setCurrentEdu({ ...currentEdu, link: e.target.value })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <CollaboratorsField
-              label="Classmates"
-              value={currentEdu.collaborators || []}
-              onChange={(val) =>
-                setCurrentEdu({
-                  ...currentEdu,
-                  collaborators: val,
-                })
-              }
-            />
+            <CollaboratorsInput fields={fields} label="Classmates" />
 
-            <div className="space-y-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentEdu.description || ''}
-                onChange={(val) =>
-                  setCurrentEdu({
-                    ...currentEdu,
-                    description: val,
-                  })
-                }
-              />
-            </div>
+            <DescriptionField fields={fields} />
 
-            <SectionAttachments
-              attachments={currentEdu.attachments || []}
-              onChange={(val) =>
-                setCurrentEdu({
-                  ...currentEdu,
-                  attachments: val,
-                })
-              }
-            />
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

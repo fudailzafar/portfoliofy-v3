@@ -2,18 +2,14 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { Label } from '@/components/ui/label';
-import { ImagesIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { ImagesIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 // A strip is only worth showing with something in it; the title is optional.
@@ -89,55 +85,32 @@ export function ShowcaseTab({
           })}
         </>
       )}
-      renderForm={() =>
-        current ? (
+      renderForm={() => {
+        if (!current) return null;
+        const fields = bindFields(current, setCurrent);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title"
-                value={current.title || ''}
-                onChange={(e) =>
-                  setCurrent({ ...current, title: e.target.value })
-                }
                 placeholder="Brand films, 2026"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={current.year}
-                  onValueChange={(val) => setCurrent({ ...current, year: val })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {['Ongoing', ...years].map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} includeOngoing />
             </div>
 
-            <FormInput
-              id="link"
+            <TextField
+              fields={fields}
+              name="link"
               label="Link"
-              value={current.link || ''}
-              onChange={(e) => setCurrent({ ...current, link: e.target.value })}
               placeholder="https://example.com"
             />
 
-            <SectionAttachments
-              mediaOnly
-              attachments={current.attachments || []}
-              onChange={(val) => setCurrent({ ...current, attachments: val })}
-            />
+            <AttachmentsInput fields={fields} mediaOnly />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

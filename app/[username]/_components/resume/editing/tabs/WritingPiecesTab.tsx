@@ -2,30 +2,17 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import { PenNibIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { PenNibIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
-import dynamic from 'next/dynamic';
-
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-
 const isWritingValid = (item: any) => !!item?.title && !!item?.year;
 
 // The Writing *section* (a list of published pieces), not the Writing
@@ -112,110 +99,44 @@ export function WritingPiecesTab({
           )}
         </>
       )}
-      renderForm={() =>
-        currentWriting ? (
+      renderForm={() => {
+        if (!currentWriting) return null;
+        const fields = bindFields(currentWriting, setCurrentWriting);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title*"
-                value={currentWriting.title}
-                onChange={(e) =>
-                  setCurrentWriting({
-                    ...currentWriting,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My great piece"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentWriting.year}
-                  onValueChange={(val) =>
-                    setCurrentWriting({
-                      ...currentWriting,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="publication"
+              <TextField
+                fields={fields}
+                name="publication"
                 label="Publication"
-                value={currentWriting.publication || ''}
-                onChange={(e) =>
-                  setCurrentWriting({
-                    ...currentWriting,
-                    publication: e.target.value,
-                  })
-                }
                 placeholder="Jacobin Magazine"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="Link"
-                value={currentWriting.link || ''}
-                onChange={(e) =>
-                  setCurrentWriting({
-                    ...currentWriting,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentWriting.description || ''}
-                onChange={(val) =>
-                  setCurrentWriting({
-                    ...currentWriting,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentWriting.collaborators || []}
-              onChange={(val) =>
-                setCurrentWriting({
-                  ...currentWriting,
-                  collaborators: val,
-                })
-              }
-            />
-            <SectionAttachments
-              attachments={currentWriting.attachments || []}
-              onChange={(val) =>
-                setCurrentWriting({
-                  ...currentWriting,
-                  attachments: val,
-                })
-              }
-            />
+            <DescriptionField fields={fields} />
+
+            <CollaboratorsInput fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }

@@ -2,27 +2,16 @@ import { useMemo } from 'react';
 import { useTabEditor } from '@/hooks/useTabEditor';
 import { useResumeList } from '@/hooks/useResumeList';
 import { ListTabLayout } from '@/components/composite/ListTabLayout';
-import { FormInput } from '@/components/ui/form-input';
 import { EditorListItem } from '../shared/EditorListItem';
-import { SectionAttachments } from '@/components/composite/SectionAttachments';
-import { CollaboratorsField } from '@/components/composite/CollaboratorsField';
-import { Label } from '@/components/ui/label';
-import dynamic from 'next/dynamic';
-const RichTextEditor = dynamic(
-  () =>
-    import('@/components/composite/RichTextEditor').then(
-      (mod) => mod.RichTextEditor,
-    ),
-  { ssr: false },
-);
-import { MedalIcon } from '@phosphor-icons/react/ssr';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  bindFields,
+  TextField,
+  YearField,
+  DescriptionField,
+  CollaboratorsInput,
+  AttachmentsInput,
+} from '../shared/ItemFields';
+import { MedalIcon } from '@phosphor-icons/react/ssr';
 import { sortByDateDesc, getListAdjacency } from '@/lib/resume';
 
 const isAwardValid = (item: any) =>
@@ -105,110 +94,44 @@ export function AwardsTab({
           })}
         </>
       )}
-      renderForm={() =>
-        currentAward ? (
+      renderForm={() => {
+        if (!currentAward) return null;
+        const fields = bindFields(currentAward, setCurrentAward);
+        return (
           <>
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="title"
+              <TextField
+                fields={fields}
+                name="title"
                 label="Title*"
-                value={currentAward.title}
-                onChange={(e) =>
-                  setCurrentAward({
-                    ...currentAward,
-                    title: e.target.value,
-                  })
-                }
                 placeholder="My great award"
               />
-              <div className="space-y-2">
-                <Label className="text-xs text-content-secondary">Year*</Label>
-                <Select
-                  value={currentAward.year}
-                  onValueChange={(val) =>
-                    setCurrentAward({
-                      ...currentAward,
-                      year: val,
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <YearField fields={fields} years={years} />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormInput
-                id="issuer"
+              <TextField
+                fields={fields}
+                name="issuer"
                 label="Issuer*"
-                value={currentAward.issuer || ''}
-                onChange={(e) =>
-                  setCurrentAward({
-                    ...currentAward,
-                    issuer: e.target.value,
-                  })
-                }
                 placeholder="Apple"
               />
-              <FormInput
-                id="link"
+              <TextField
+                fields={fields}
+                name="link"
                 label="Link to award"
-                value={currentAward.link || ''}
-                onChange={(e) =>
-                  setCurrentAward({
-                    ...currentAward,
-                    link: e.target.value,
-                  })
-                }
                 placeholder="https://example.com"
               />
             </div>
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-xs text-content-secondary">
-                Description
-              </Label>
-              <RichTextEditor
-                content={currentAward.description || ''}
-                onChange={(val) =>
-                  setCurrentAward({
-                    ...currentAward,
-                    description: val,
-                  })
-                }
-              />
-            </div>
-            <CollaboratorsField
-              label="Collaborators"
-              value={currentAward.collaborators || []}
-              onChange={(val) =>
-                setCurrentAward({
-                  ...currentAward,
-                  collaborators: val,
-                })
-              }
-            />
-            <SectionAttachments
-              attachments={currentAward.attachments || []}
-              onChange={(val) =>
-                setCurrentAward({
-                  ...currentAward,
-                  attachments: val,
-                })
-              }
-            />
+            <DescriptionField fields={fields} className="space-y-2 pt-2" />
+
+            <CollaboratorsInput fields={fields} />
+
+            <AttachmentsInput fields={fields} />
           </>
-        ) : null
-      }
+        );
+      }}
     />
   );
 }
