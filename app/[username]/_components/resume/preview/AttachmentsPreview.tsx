@@ -4,7 +4,8 @@ import { postPath } from '@/lib/seo';
 import { useEffect, useRef, useState } from 'react';
 import { useMediaLightbox } from '@/lib/MediaLinksContext';
 import { useParams, useRouter } from 'next/navigation';
-import { AttachmentSchemaType, resolveAttachedPages } from '@/lib/resume';
+import { AttachmentSchemaType } from '@/lib/resume';
+import { orderedAttachments } from '@/lib/attachments';
 import { Lightbox } from '@/components/composite/Lightbox';
 import { getOptimizedImageUrl } from '@/lib/utils';
 import { PageAttachmentCard } from '@/components/composite/PageAttachmentCard';
@@ -57,8 +58,8 @@ export function AttachmentsPreview({
     return null;
   }
 
-  // Page entries are {id, type:'page'} stubs; resolve them against resume.pages.
-  const attachedPages = resolveAttachedPages(attachments, resumePages);
+  // One strip, in the order the owner chose; page stubs resolve to their page.
+  const shown = orderedAttachments(attachments, resumePages);
 
   const handleOpenLightbox = (attachment: AttachmentSchemaType) => {
     const mediaIndex = mediaAttachments.findIndex(
@@ -81,46 +82,47 @@ export function AttachmentsPreview({
         ref={stripRef}
         className="custom-scrollbar mb-2 mt-4 flex w-full snap-x gap-3 overflow-x-auto pb-2"
       >
-        {attachedPages.map((page) => (
-          <button
-            key={page.id}
-            type="button"
-            onClick={() => handleOpenPage(page)}
-            className="w-full max-w-[415px] shrink-0 snap-center text-left"
-          >
-            <PageAttachmentCard attachment={page} />
-          </button>
-        ))}
-        {mediaAttachments.map((attachment) => (
-          <button
-            key={attachment.id}
-            type="button"
-            aria-label={`Open ${attachment.type === 'video' ? 'video' : 'image'}`}
-            className={`group relative shrink-0 cursor-pointer snap-center overflow-hidden rounded-lg border ${large ? 'h-[320px]' : 'h-[90px]'}`}
-            onClick={() => handleOpenLightbox(attachment)}
-          >
-            {attachment.type === 'video' ? (
-              <video
-                src={attachment.url}
-                poster={getOptimizedImageUrl(attachment.poster)}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-full w-auto object-cover"
-                preload="metadata"
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={attachment.url}
-                alt={attachment.alt || ''}
-                loading="lazy"
-                className="h-full w-auto object-cover"
-              />
-            )}
-          </button>
-        ))}
+        {shown.map(({ kind, item }) =>
+          kind === 'page' ? (
+            <button
+              key={`page:${item.id}`}
+              type="button"
+              onClick={() => handleOpenPage(item)}
+              className="w-full max-w-[415px] shrink-0 snap-center text-left"
+            >
+              <PageAttachmentCard attachment={item} />
+            </button>
+          ) : (
+            <button
+              key={`media:${item.id}`}
+              type="button"
+              aria-label={`Open ${item.type === 'video' ? 'video' : 'image'}`}
+              className={`group relative shrink-0 cursor-pointer snap-center overflow-hidden rounded-lg border ${large ? 'h-[320px]' : 'h-[90px]'}`}
+              onClick={() => handleOpenLightbox(item)}
+            >
+              {item.type === 'video' ? (
+                <video
+                  src={item.url}
+                  poster={getOptimizedImageUrl(item.poster)}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-auto object-cover"
+                  preload="metadata"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.url}
+                  alt={item.alt || ''}
+                  loading="lazy"
+                  className="h-full w-auto object-cover"
+                />
+              )}
+            </button>
+          ),
+        )}
       </div>
 
       <Lightbox

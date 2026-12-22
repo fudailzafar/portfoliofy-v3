@@ -1,7 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { AttachmentSchemaType, resolveAttachedPages } from '@/lib/resume';
+import { AttachmentSchemaType } from '@/lib/resume';
+import {
+  attachmentKey,
+  moveAttachment,
+  orderedAttachments,
+  removeAttachment,
+  withMedia,
+  withPages,
+} from '@/lib/attachments';
 import { Button } from '@/components/ui/button';
 import { MediaUploadDialog } from './MediaUploadDialog';
 import { AttachPagesDialog } from './AttachPagesDialog';
@@ -31,78 +39,25 @@ export function SectionAttachments({
   const resumePages = useResumeStore((state) => state.resume?.pages) || [];
 
   const pageStubs = attachments.filter((a) => a.type === 'page');
-  const attachedPages = resolveAttachedPages(attachments, resumePages);
-
-  // MediaUploadDialog only understands media, so page stubs are stripped
-  // going in and spliced back unchanged coming out.
-  const handleSaveUploads = (newMediaAttachments: AttachmentSchemaType[]) => {
-    onChange([...newMediaAttachments, ...pageStubs]);
-  };
-
-  // Only rewrites this item's page stubs; media attachments are untouched.
-  const handleAttachPagesSave = (pageIds: string[]) => {
-    const mediaAttachments = attachments.filter((a) => a.type !== 'page');
-    const newStubs = pageIds.map((id) => ({
-      id,
-      type: 'page' as const,
-      hidden: false,
-      isBlurred: false,
-    }));
-    onChange([...mediaAttachments, ...newStubs]);
-  };
-
-  const handleRemovePage = (pageId: string) => {
-    onChange(
-      attachments.filter((a) => !(a.type === 'page' && a.id === pageId)),
-    );
-  };
-
-  // Reorder pages among themselves, then put them back after the media.
-  const movePageLeft = (index: number) => {
-    if (index === 0) return;
-    const newPageStubs = [...pageStubs];
-    [newPageStubs[index - 1], newPageStubs[index]] = [
-      newPageStubs[index],
-      newPageStubs[index - 1],
-    ];
-    onChange([...mediaAttachments, ...newPageStubs]);
-  };
-
-  const movePageRight = (index: number) => {
-    if (index === pageStubs.length - 1) return;
-    const newPageStubs = [...pageStubs];
-    [newPageStubs[index], newPageStubs[index + 1]] = [
-      newPageStubs[index + 1],
-      newPageStubs[index],
-    ];
-    onChange([...mediaAttachments, ...newPageStubs]);
-  };
-
-  const moveLeft = (index: number) => {
-    if (index === 0) return;
-    const newAttachments = [...attachments];
-    const temp = newAttachments[index];
-    newAttachments[index] = newAttachments[index - 1];
-    newAttachments[index - 1] = temp;
-    onChange(newAttachments);
-  };
-
-  const moveRight = (index: number) => {
-    if (index === attachments.length - 1) return;
-    const newAttachments = [...attachments];
-    const temp = newAttachments[index];
-    newAttachments[index] = newAttachments[index + 1];
-    newAttachments[index + 1] = temp;
-    onChange(newAttachments);
-  };
-
-  const handleDelete = (index: number) => {
-    const newAttachments = [...attachments];
-    newAttachments.splice(index, 1);
-    onChange(newAttachments);
-  };
-
   const mediaAttachments = attachments.filter((a) => a.type !== 'page');
+  // One strip, in the order the owner chose, pages and media together.
+  const shown = orderedAttachments(attachments, resumePages);
+
+  const handleSaveUploads = (newMedia: AttachmentSchemaType[]) => {
+    onChange(withMedia(attachments, newMedia));
+  };
+
+  const handleAttachPagesSave = (pageIds: string[]) => {
+    onChange(withPages(attachments, pageIds));
+  };
+
+  const handleMove = (key: string, direction: -1 | 1) => {
+    onChange(moveAttachment(attachments, key, direction, resumePages));
+  };
+
+  const handleRemove = (key: string) => {
+    onChange(removeAttachment(attachments, key));
+  };
 
   return (
     <div className="w-full min-w-0 space-y-3">
@@ -128,70 +83,26 @@ export function SectionAttachments({
         </div>
       </div>
 
-      {attachedPages.length > 0 && (
-        <div className="theme-default custom-scrollbar mb-2 flex max-w-full snap-x gap-3 overflow-x-auto pb-2">
-          {attachedPages.map((page, index) => (
-            <div
-              key={page.id}
-              className="group relative w-[300px] shrink-0 snap-center"
-            >
-              <PageAttachmentCard attachment={page} />
-              <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-[2px]">
-                {(index > 0 || index < attachedPages.length - 1) && (
-                  <div className="flex items-stretch divide-x divide-white/20 overflow-hidden rounded-full border border-white/20 bg-black/60 text-white shadow-sm backdrop-blur-md">
-                    {index > 0 && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          movePageLeft(index);
-                        }}
-                        className="flex items-center justify-center px-1 py-1 transition-colors hover:bg-white/20"
-                      >
-                        <ArrowLeftIcon className="h-3 w-3" />
-                      </button>
-                    )}
-                    {index < attachedPages.length - 1 && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          movePageRight(index);
-                        }}
-                        className="flex items-center justify-center px-1 py-1 transition-colors hover:bg-white/20"
-                      >
-                        <ArrowRightIcon className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleRemovePage(page.id);
-                  }}
-                  className="rounded-full border border-white/20 bg-black/60 p-1 text-white shadow-sm backdrop-blur-md transition-colors hover:bg-white/20"
-                >
-                  <XIcon className="h-3 w-3" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {mediaAttachments.length === 0 ? null : (
-        <div className="custom-scrollbar mb-2 flex max-w-full snap-x gap-3 overflow-x-auto pb-2">
-          {mediaAttachments.map((attachment) => {
-            const index = attachments.indexOf(attachment);
+      {shown.length > 0 && (
+        <div className="theme-default custom-scrollbar mb-2 flex max-w-full snap-x items-start gap-3 overflow-x-auto pb-2">
+          {shown.map(({ kind, item }, index) => {
+            const key = attachmentKey(item);
             return (
               <div
-                key={attachment.id}
-                className="group relative h-[90px] shrink-0 snap-center overflow-hidden rounded-lg border border-border-strong bg-surface-2"
+                key={key}
+                className={cn(
+                  'group relative shrink-0 snap-center',
+                  kind === 'page'
+                    ? 'w-[300px]'
+                    : 'h-[90px] overflow-hidden rounded-lg border border-border-strong bg-surface-2',
+                )}
               >
-                {attachment.type === 'video' ? (
+                {kind === 'page' ? (
+                  <PageAttachmentCard attachment={item} />
+                ) : item.type === 'video' ? (
                   <video
-                    src={attachment.url}
-                    poster={getOptimizedImageUrl(attachment.poster)}
+                    src={item.url}
+                    poster={getOptimizedImageUrl(item.poster)}
                     autoPlay
                     loop
                     muted
@@ -202,31 +113,33 @@ export function SectionAttachments({
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={attachment.url}
-                    alt={attachment.filename || 'Attachment'}
+                    src={item.url}
+                    alt={item.filename || 'Attachment'}
                     loading="lazy"
                     className="h-full w-auto min-w-[90px] object-cover"
                   />
                 )}
                 <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-[2px]">
-                  {(index > 0 || index < attachments.length - 1) && (
+                  {shown.length > 1 && (
                     <div className="flex items-stretch divide-x divide-white/20 overflow-hidden rounded-full border border-white/20 bg-black/60 text-white shadow-sm backdrop-blur-md">
                       {index > 0 && (
                         <button
+                          aria-label="Move earlier"
                           onClick={(e) => {
                             e.preventDefault();
-                            moveLeft(index);
+                            handleMove(key, -1);
                           }}
                           className="flex items-center justify-center px-1 py-1 transition-colors hover:bg-white/20"
                         >
                           <ArrowLeftIcon className="h-3 w-3" />
                         </button>
                       )}
-                      {index < attachments.length - 1 && (
+                      {index < shown.length - 1 && (
                         <button
+                          aria-label="Move later"
                           onClick={(e) => {
                             e.preventDefault();
-                            moveRight(index);
+                            handleMove(key, 1);
                           }}
                           className="flex items-center justify-center px-1 py-1 transition-colors hover:bg-white/20"
                         >
@@ -237,9 +150,10 @@ export function SectionAttachments({
                   )}
 
                   <button
+                    aria-label="Remove"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleDelete(index);
+                      handleRemove(key);
                     }}
                     className="rounded-full border border-white/20 bg-black/60 p-1 text-white shadow-sm backdrop-blur-md transition-colors hover:bg-white/20"
                   >
